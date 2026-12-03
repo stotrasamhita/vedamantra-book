@@ -44,6 +44,22 @@ def is_slip(g, n):
     return len(d) == 2 and d[1] == d[0] + 1 and G[d[0]] == N[d[1]] and G[d[1]] == N[d[0]]
 
 
+def suggest(g, n):
+    """The saṃhitā word with the rebuilt letters: letters that differ are taken from n (which has no
+    svara marks), the marks on unchanged letters are kept."""
+    import difflib
+    units = re.findall('[^' + MARKS + ']([' + MARKS + ']*)', g)
+    chars = re.findall('([^' + MARKS + '])[' + MARKS + ']*', g)
+    sm = difflib.SequenceMatcher(None, chars, list(n), autojunk=False)
+    out = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == 'equal':
+            out += [c + m for c, m in zip(chars[i1:i2], units[i1:i2])]
+        elif op in ('replace', 'insert'):
+            out.append(n[j1:j2])
+    return ''.join(out)
+
+
 def main():
     data = json.load(open(ITEMS, encoding='utf-8'))
     gold = T.load_gold()
@@ -91,6 +107,7 @@ def main():
             tri = 'open'
             why.append(f'in TS 1–5: saṃhitā’s form ×{cg}, rebuilt form ×{cn}')
         it['triage'], it['why'] = tri, '; '.join(why)
+        it['gold_sug'] = it['gen'] if it['kind'] == 'svara' else suggest(it['gold'], it['gen'])
         strength = (3 if slip else 0) + min(cn, 9) - min(cg, 9)
         it['rank'] = {'samhita': 0, 'open': 1, 'rule': 2, 'pada': 3}[tri] * 100 - strength
     with open(ITEMS, 'w', encoding='utf-8') as fh:

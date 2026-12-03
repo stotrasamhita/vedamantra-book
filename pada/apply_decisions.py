@@ -37,10 +37,11 @@ def pada_edits(text, old, new):
     return out
 
 
+CTX = {}
 R0 = os.path.join(T.KANDAS, 'TaittiriyaSamhita-Kandas.R0.tex')
 
 
-def gold_edit(pid, old, new):
+def gold_edit(pid, old, new, before=''):
     """Edit the master saṃhitā (TaittiriyaSamhita-Kandas.R0.tex, CRLF kept) inside the %pid block.
     Run regenerate_gold() afterwards: clean_text.py + splitPrashnas.sh rebuild the praśna files."""
     src = open(R0, 'rb').read().decode('utf-8')
@@ -50,9 +51,30 @@ def gold_edit(pid, old, new):
     nxt = re.compile(r'^%\d+\.\d+\.\d+\.\d+\s*$', re.M).search(src, m.end())
     end = nxt.start() if nxt else len(src)
     block = src[m.end():end]
-    if block.count(old) != 1:
-        return f'"{old}" occurs {block.count(old)}× in the block'
-    src = src[:m.end()] + block.replace(old, new, 1) + src[end:]
+    # the review shows words without TeX: allow \- breaks, ZWJ/ZWNJ and spaces around daṇḍas
+    soft = r'(?:\\-|\\mbox\{\}|\u200c|\u200d)*'
+    pat = ''
+    for ch in old.strip():
+        if ch == ' ':
+            pat += r'\s*'
+        elif ch in '।॥':
+            pat += r'\s*' + ch
+        else:
+            pat += re.escape(ch) + soft
+    hits = list(re.finditer(pat, block))
+    if len(hits) > 1 and before:
+        # pick the occurrence whose preceding text ends like the card's context
+        key = re.sub(r'[\s\u0951\u0952\u1cdaऽ।॥\\\-{}a-z]', '', before)[-6:]
+        near = [h for h in hits if re.sub(r'[\s\u0951\u0952\u1cdaऽ।॥\\\-{}a-z]', '', block[:h.start()]).endswith(key)]
+        if len(near) == 1:
+            hits = near
+    if len(hits) != 1:
+        return f'"{old}" occurs {len(hits)}× in the block'
+    h = hits[0]
+    rep = re.sub(r'\s+([।॥])', r'\1', new.strip())
+    if '\\-' in h.group() and '\\-' not in rep and 'ऽ' in rep:
+        rep = rep.replace('ऽ', '\\-ऽ', 1)
+    src = src[:m.end()] + block[:h.start()] + rep + block[h.end():] + src[end:]
     open(R0, 'wb').write(src.encode('utf-8'))
     return None
 
@@ -64,6 +86,12 @@ def regenerate_gold():
 
 
 def main(path):
+    global CTX
+    try:
+        CTX = {i['id']: i.get('before', '') for i in
+               json.load(open(os.path.join(T.ROOT, 'kandas-pada', 'review', 'items.json'), encoding='utf-8'))['items']}
+    except OSError:
+        CTX = {}
     pada, _, _ = T.load_pada()
     decs = [json.loads(l) for l in open(path, encoding='utf-8') if l.strip()]
     applied, manual, rows = [], [], []
@@ -81,7 +109,7 @@ def main(path):
                 reason = 'review' + (': ' + v['note'] if v.get('note') else '')
                 rows += [(pid, a, b, reason) for a, b in ed]
         if v['verdict'] in ('fix-gold', 'fix-both') and v['gold_new'] != v['gold_old']:
-            err = gold_edit(pid, v['gold_old'], v['gold_new'])
+            err = gold_edit(pid, v['gold_old'], v['gold_new'], CTX.get(d['id'], ''))
             if err:
                 manual.append((d['id'], 'gold', v['gold_old'], v['gold_new'] + '  [' + err + ']'))
                 ok = False

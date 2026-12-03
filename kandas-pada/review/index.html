@@ -71,6 +71,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .seg button small{color:var(--mute);font-weight:400;margin-left:4px;font-variant-numeric:tabular-nums}
 .seg button[aria-pressed=true]{border-color:var(--gold);background:var(--gold-bg);color:var(--gold)}
 .tri{font-size:13px;color:var(--mute);max-width:75ch}.tag.t-samhita{color:var(--gold);border-color:currentColor}.tag.t-rule{color:var(--ok);border-color:currentColor}.tag.t-pada{color:var(--pada);border-color:currentColor}
+.sugw{font-size:17px;line-height:1.3}
+.inrow{display:flex;gap:6px;align-items:stretch}.inrow input{flex:1}
+.savebtn{border:1px solid var(--ok);background:var(--ok-bg);color:var(--ok);border-radius:7px;padding:6px 14px;min-height:44px;font:600 14px var(--ui);cursor:pointer;flex:none}
 .empty{color:var(--mute);padding:40px 0;text-align:center}
 .off{background:var(--pada-bg);color:var(--pada);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:12px}
 @media(max-width:600px){.wit{grid-template-columns:minmax(0,1fr)}.wit .k{text-align:left}h1{font-size:28px}.deva{font-size:19px}}
@@ -145,7 +148,7 @@ function knockOn(it) {
 function card(it) {
   const d = dec[it.id] || {};
   const v = d.verdict || '';
-  const pn = d.pada_new ?? it.pada_new, gn = d.gold_new ?? it.gold_new;
+  const pn = d.pada_new ?? it.pada_new, gn = d.gold_new ?? (it.gold_sug || it.gold_new);
   const sug = it.pada_new !== it.pada_old;
   const showP = v === 'fix-pada' || v === 'fix-both', showG = v === 'fix-gold' || v === 'fix-both';
   return `<article class="card${d.applied ? ' applied' : ''}" id="c-${esc(it.id)}" ${v ? 'data-v="' + esc(v) + '"' : ''}>
@@ -157,11 +160,11 @@ function card(it) {
    <span class="k">Rebuilt from pada</span><div class="deva p"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gen) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>
    <span class="k">Pada word(s)</span><div class="deva"><span class="pd">${esc(it.pada) || '∅'}</span></div>
   </div>
-  <div class="vs">${VERDICTS.map(([k, l]) => `<button type="button" data-id="${esc(it.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}
+  <div class="vs">${VERDICTS.map(([k, l]) => `<button type="button" data-id="${esc(it.id)}" data-v="${k}" aria-pressed="${v === k}">${l}${k === 'fix-gold' && it.gold_sug && it.gold_sug !== it.gold ? ` <span class="deva sugw">→ ${esc(it.gold_sug)}</span>` : ''}</button>`).join('')}
    ${sug && !v ? `<button type="button" class="sug" data-id="${esc(it.id)}" data-v="fix-pada" title="Saṃhitā right; pada becomes ${esc(it.pada_new)}">Fix the pada to ${esc(it.pada_new)}</button>` : ''}</div>
   <div class="edits">
-   ${showP ? `<div><label for="pn-${esc(it.id)}">Corrected pada word(s), separated by ।</label><input id="pn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="pada_new" value="${esc(pn)}"></div>` : ''}
-   ${showG ? `<div><label for="gn-${esc(it.id)}">Corrected saṃhitā word</label><input id="gn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="gold_new" value="${esc(gn)}"></div>` : ''}
+   ${showP ? `<div><label for="pn-${esc(it.id)}">Corrected pada word(s), separated by ।</label><div class="inrow"><input id="pn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="pada_new" value="${esc(pn)}"><button type="button" class="savebtn" data-save="pn-${esc(it.id)}">Save</button></div></div>` : ''}
+   ${showG ? `<div><label for="gn-${esc(it.id)}">Corrected saṃhitā word (from the pada; edit if needed)</label><div class="inrow"><input id="gn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="gold_new" value="${esc(gn)}"><button type="button" class="savebtn" data-save="gn-${esc(it.id)}">Save</button></div></div>` : ''}
    ${v ? `<div><label for="nt-${esc(it.id)}">Note (optional)</label><input class="note-in" id="nt-${esc(it.id)}" data-id="${esc(it.id)}" data-f="note" value="${esc(d.note || '')}"></div>` : ''}
   </div></article>`;
 }
@@ -194,7 +197,7 @@ async function flush() {
 function save(it, patch) {
   const d = dec[it.id] = {...(dec[it.id] || {}), ...patch};
   queue.set(it.id, {pid: it.pid, kind: it.kind, verdict: d.verdict || '', pada_old: it.pada_old, gold_old: it.gold_old,
-    pada_new: d.pada_new ?? it.pada_new, gold_new: d.gold_new ?? it.gold_new, note: d.note || '',
+    pada_new: d.pada_new ?? it.pada_new, gold_new: d.gold_new ?? (it.gold_sug || it.gold_new), note: d.note || '',
     applied: !!d.applied, updatedAt: Date.now()});
   flush();
 }
@@ -218,6 +221,17 @@ document.getElementById('cards').addEventListener('click', e => {
   sticky.add(it.id);
   save(it, {verdict: same ? '' : v});
   render();
+});
+document.getElementById('cards').addEventListener('click', e => {
+  const b = e.target.closest('button[data-save]'); if (!b) return;
+  const inp = document.getElementById(b.dataset.save);
+  save(find(inp.dataset.id), {[inp.dataset.f]: inp.value});
+  b.textContent = 'Saved ✓'; setTimeout(() => { b.textContent = 'Save'; }, 1500);
+});
+document.getElementById('cards').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.dataset?.f) return;
+  e.preventDefault(); save(find(e.target.dataset.id), {[e.target.dataset.f]: e.target.value});
+  const b = e.target.parentElement.querySelector('.savebtn'); if (b) { b.textContent = 'Saved ✓'; setTimeout(() => { b.textContent = 'Save'; }, 1500); }
 });
 document.getElementById('cards').addEventListener('change', e => {
   const t = e.target; if (!t.dataset.f) return;
