@@ -200,3 +200,36 @@ Next:
 3. Triage the remaining ~430 panchāśats with `show.py`: RULE / PADA / SAMHITA / EXCEPTION;
    PADA fixes → `corrections.tsv`, SAMHITA → report only.
 4. Then L1 (avagraha/anusvāra forms exact), L2 (spacing/daṇḍas), then Phase 2 accents.
+
+### 2026-12-03 — Scope TS 1.1–5.7; new letter rules; Phase 2 (svaras) started
+Scope for now: before TS 6.1 (1,614 panchāśats), `UPTO=6.1`.
+
+Letters (L0): 90.5% with gold-checked choices, 60.4% on fixed rules alone (was 87.1 / 57.9).
+New rules:
+- vocative `-ओ` is pragṛhya only before `इति` in the pada; in saṃhitā `ओ`+vowel → `अव्`
+  (`कृशानवेते`, `शतक्रतवुद्`) and `ओ`+`अ` → `ोऽ` (`अदब्धायोऽशीत`); the particles in -ओ (`अथो`, `उतो`,
+  …) stay pragṛhya;
+- `सुवः` and `अकः` are r-stems (`सुवरभि`, `अकरन्तर्वेदि`) except before r (`सुवो रोह`);
+- `स इत्` → `सेत्` (choice); `ऊ षु`; `षु णः`/`उरु णः`; `k/ṭ + ś` → `क्छ/ट्छ`; `ks` → `ख्स` in words;
+- pluta + visarga: dropped before a vowel, `र्` before a voiced consonant after ī/ū, kept otherwise;
+- a lone `आ` (upasarga) merges without avagraha (`नाम्ना आ इहि` → `नाम्नेहि`).
+
+Svaras (`accent.py`, `accent_check.py`, `accent_predict.py`): pada words are decoded to
+underlying accents (U udātta / A anudātta / S independent svarita), joined with sandhi accent rules,
+re-marked and compared with the gold mark by mark. **99.58% of marks agree; 1,220 / 1,614
+panchāśats agree in every mark.**
+Marking conventions found (identical in pada and gold):
+- ॒ on the anudātta before an udātta/svarita; ॑ on the anudātta after an udātta (dependent
+  svarita), but written ॒ when an udātta follows (`बा॒हुभ्या॒मिति॑`); after a svarita the anudāttas
+  are pracaya (unmarked) up to the one before the next udātta.
+- ᳚ is an ordinary svarita, written on a long vowel before a conjunct or at a pause
+  (`हस्ता᳚भ्याम्`, `यो᳚ऽस्मान्`, `पु॒रस्ता᳚द्दे॒वेभ्यः`).
+- the gold resets the marking at every daṇḍa.
+- an udātta right after a svarita looks like pracaya; it is resolved by the following mark.
+Sandhi accent rules: merged vowels are udātta if either was (P. 8.2.5); kṣaipra svarita
+(i/u udātta → y/v before an anudātta vowel: `उ॒र्व॑न्तरि॑क्षम्`); abhinihita svarita (udātta e/o
+absorbing an anudātta a: `भा॒गो॑ऽसि`); elided udātta a makes the preceding vowel udātta.
+Pada-side readings: the head of `X इति` / `X-Y` loses its final accent to iti; it is taken from
+the analysed last member, or (upasarga) from the rest of the word.
+
+Review list: `kandas-pada/REVIEW.md`.
