@@ -132,7 +132,7 @@ function card(it) {
   const sug = it.pada_new !== it.pada_old;
   const showP = v === 'fix-pada' || v === 'fix-both', showG = v === 'fix-gold' || v === 'fix-both';
   return `<article class="card${d.applied ? ' applied' : ''}" id="c-${esc(it.id)}" ${v ? 'data-v="' + esc(v) + '"' : ''}>
-  <div class="hd"><span class="pid">TS ${esc(it.pid)}</span><span class="tag ${esc(it.kind)}">${it.kind === 'svara' ? 'svara' : 'letters'}</span>${knockOn(it) ? '<span class="tag knock">knock-on of the card above</span>' : ''}
+  <div class="hd"><span class="pid" title="kāṇḍa.praśna.anuvāka.panchāśat ${esc(it.pid)}">TS ${esc(it.ref || it.pid)}</span><span class="tag ${esc(it.kind)}">${it.kind === 'svara' ? 'svara' : 'letters'}</span>${knockOn(it) ? '<span class="tag knock">knock-on of the card above</span>' : ''}
    ${it.note ? `<span class="note">${esc(it.note)}</span>` : ''}${d.applied ? '<span class="tag">applied</span>' : ''}</div>
   <div class="wit">
    <span class="k">Saṃhitā</span><div class="deva g"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gold) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>

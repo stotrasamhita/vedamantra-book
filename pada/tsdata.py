@@ -48,6 +48,16 @@ def normalize_pada(text, log=None):
     return text
 
 
+def prashna_refs(ids):
+    """{K.P.A.N: 'K.P.n'} where n counts the panchāśats through the praśna (the book's numbering)."""
+    out, cnt = {}, {}
+    for pid in sorted(ids, key=id_key):
+        pr = '.'.join(pid.split('.')[:2])
+        cnt[pr] = cnt.get(pr, 0) + 1
+        out[pid] = f'{pr}.{cnt[pr]}'
+    return out
+
+
 def tsid(seq):
     """'6.01.01.02.01' -> '1.1.2.1'"""
     parts = seq.split('.')

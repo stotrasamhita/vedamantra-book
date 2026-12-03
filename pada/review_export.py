@@ -152,6 +152,9 @@ def main(out=None):
         if tuple(map(int, pid.split('.')))[:len(upto)] < upto:
             anus.setdefault(pid.rsplit('.', 1)[0], []).append(pid)
     items = letter_items(pada, gold, anus) + svara_items(pada, gold, anus)
+    refs = T.prashna_refs(pada)
+    for it in items:
+        it['ref'] = refs[it['pid']]
     key = lambda it: (tuple(map(int, it['pid'].split('.'))), it['kind'] != 'letters')
     items.sort(key=key)
     npan = OrderedDict()

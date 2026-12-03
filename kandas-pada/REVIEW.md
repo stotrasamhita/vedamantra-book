@@ -36,3 +36,29 @@ Gold (`kandas/*.tex`) is **report only**; pada fixes go to `corrections.tsv` onc
    `अ॒फ्स्व॑ग्ने`).
 All 394 panchāśats with a mark disagreement: `build/accent-L3.tsv` (context, generated mark,
 gold mark, rule, pada word). By kāṇḍa: 60 / 105 / 52 / 63 / 114.
+
+## Rudra pada-pāṭha (TS 4.5) as a second witness — 2026-12-03
+
+`pada/rudra.py` reads `mantras/RudraPadaPatha.tex` (hand-proofread) and compares it word by word with the
+TSV pada of 4.5 (same 1,234 words). Report: `kandas-pada/build/rudra-vs-tsv.tsv`.
+
+**Display conventions taken over** (`pada/padastyle.py`, used by `make_sample.py`; the saṃhitā follows the same at a pause):
+1. svarita on a long vowel at a pause (incl. final ः/consonant) or before a conjunct → ᳚ (म॒न्यवे᳚, श॒ल्याना᳚म्, अश्वे᳚भ्यः)
+2. short vowel + final म् with svarita → ᳚ after the म् (इषुम्᳚); final न् → ॑ after it (अहीन्॑); final त् → on the vowel (जग॑त्)
+3. svarabhakti: ॒ repeated on र् before श/ष/स/ह + vowel, or ऋ (ब॒र्॒हिः); not before a conjunct (अ॒व॒र्ष्याय॑)
+4. a final consonant after an anudātta carries ॒ (ध॒त्ता॒म्॒)
+With these, all 107 convention differences vanish; 32 content differences remain.
+
+**Pada corrections made** (Rudra and the saṃhitā agree): गिरि॑शन्त (4.5.1.1), शि॒वाम् (4.5.1.2), अ॒प॒र॒जाय (4.5.6.1),
+व॒र्षम् (4.5.11.2), धन्व॒कृत्-भ्यः (4.5.4.2), सं॒वृध्व॑ने head (4.5.5.1).
+**TSV kept** (saṃhitā contradicts Rudra): अ॒भीति॑, श॒तध॑न्वने, आ॒शुर॑थाय, उ॒त्तर॑णाय, क्खि; also short pada forms अच्छ/मृड/रक्ष/अध.
+
+Result for TS 4.5: letters 26/27 panchāśats, svaras 2884/2889 marks.
+
+**Saṃhitā suspects left (need your decision):**
+- 4.5.1.4 त्वम॑यक्ष॒मया॒ → त्वम॑य॒क्ष्मया॒ ; परि॑ ब्भुज (doubled bh: tradition or typo?)
+- 4.5.10.1 पु॒ष्टं ग्रा॒मे॑ → पु॒ष्टं॒ ग्रामे॑ (mark slipped one syllable)
+- 4.5.10.2 रु॒द्रोत → रुद्रो॒त (mark slipped one syllable)
+- 4.5.1.3 / 4.5.10.4: no ॒ before an udātta across a panchāśat end (इष॑वः~(३) परा॒, पिना॑कं~(२४) बिभ्र॒त्);
+  elsewhere the saṃhitā does mark it, so these two look like omissions.
+- 17 places in TS 1–5 where a ॒ before र्+sibilant is not repeated on the र् (122 places do).
