@@ -109,3 +109,8 @@ ashtakas/TaittiriyaBrahmanam-1-1.tex
 ashtakas/.old
 kandas/.old
 *.xdv
+
+# pada-patha: original source TSV (Arsheya order; superseded by kandas-pada/TaittiriyaSamhita-pada.tsv)
+kandas-pada/pada-pAtha.tsv
+kandas-pada/build/
+__pycache__/
