@@ -62,6 +62,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .edits label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
 .edits input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 9px;font-family:var(--deva);font-size:19px;line-height:1.7}
 .edits input.note-in{font-family:var(--ui);font-size:15px}
+.how{margin-top:10px;font-size:14px;color:var(--mute)}.how summary{cursor:pointer;color:var(--ink)}
+.how dl{display:grid;grid-template-columns:6em 1fr;gap:4px 10px;margin:8px 0}.how dd{margin:0}.how p{margin:6px 0}
+.sw{font-size:12px;border-radius:5px;padding:1px 6px}.sw.g{background:var(--gold-bg);color:var(--gold)}.sw.p{background:var(--pada-bg);color:var(--pada)}
+.tag.knock{color:var(--mute);font-style:italic}
 .empty{color:var(--mute);padding:40px 0;text-align:center}
 .off{background:var(--pada-bg);color:var(--pada);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:12px}
 @media(max-width:600px){.wit{grid-template-columns:minmax(0,1fr)}.wit .k{text-align:left}h1{font-size:28px}.deva{font-size:19px}}
@@ -69,7 +73,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </style></head><body>
 <div class="wrap">
   <h1>Pada ↔ saṃhitā review</h1>
-  <p class="lead">Each card is a place where the saṃhitā generated from the pada differs from the gold text, in the letters or in the svaras. Choose which side is right; edit the correction if needed. Decisions save as you click. When a batch is done, tell Claude to apply them.</p>
+  <p class="lead">Each card is one word where the two texts disagree, in its letters or its svaras. Decide which text is wrong. Decisions save as you click; when a batch is done, tell Claude to apply them.</p>
+  <details class="how"><summary>How to read a card</summary>
+   <dl>
+    <dt><span class="sw g">Saṃhitā</span></dt><dd>The word as it is in the saṃhitā book (<code>kandas/*.tex</code>), with a few words either side in grey.</dd>
+    <dt><span class="sw p">Rebuilt</span></dt><dd>The same place as it comes out when the pada is joined back by sandhi and svara rules. Only this word differs from the line above.</dd>
+    <dt><span class="sw p">Pada</span></dt><dd>The pada word(s), as written in the pada text, that produced the rebuilt word. This is what “fix the pada” changes.</dd>
+   </dl>
+   <p>If the saṃhitā line is right, the pada is wrong: choose <b>Fix the pada</b> and correct the pada word. If the rebuilt line is right, choose <b>Fix the saṃhitā</b>. If both texts are right and the rebuilding rule is at fault, choose <b>Neither — rule problem</b>. A card marked <i>knock-on</i> follows from the card above it (one wrong svara shifts the marks of the next word); settle the first and the knock-on usually goes away.</p>
+  </details>
   <div class="bar">
     <nav class="prs" id="prs" aria-label="Prashnas"></nav>
     <div class="row2">
@@ -85,10 +97,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script>
 {
 const VERDICTS = [
-  ['fix-pada', 'Gold right · fix pada'],
-  ['fix-gold', 'Pada right · fix gold'],
+  ['fix-pada', 'Fix the pada'],
+  ['fix-gold', 'Fix the saṃhitā'],
   ['fix-both', 'Fix both'],
-  ['no-change', 'No change (rule / convention)'],
+  ['no-change', 'Neither — rule problem'],
   ['unsure', 'Unsure'],
 ];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -108,6 +120,11 @@ function prButtons() {
   }).join('');
 }
 
+function knockOn(it) {
+  const all = byPr.get(prOf(it.pid)) || [], k = all.indexOf(it), prev = all[k - 1];
+  return it.kind === 'svara' && prev && prev.kind === 'svara' && prev.pid === it.pid &&
+    (prev.after || '').split(' ')[0] === it.gold;
+}
 function card(it) {
   const d = dec[it.id] || {};
   const v = d.verdict || '';
@@ -115,18 +132,18 @@ function card(it) {
   const sug = it.pada_new !== it.pada_old;
   const showP = v === 'fix-pada' || v === 'fix-both', showG = v === 'fix-gold' || v === 'fix-both';
   return `<article class="card${d.applied ? ' applied' : ''}" id="c-${esc(it.id)}" ${v ? 'data-v="' + esc(v) + '"' : ''}>
-  <div class="hd"><span class="pid">TS ${esc(it.pid)}</span><span class="tag ${esc(it.kind)}">${it.kind === 'svara' ? 'svara' : 'letters'}</span>
+  <div class="hd"><span class="pid">TS ${esc(it.pid)}</span><span class="tag ${esc(it.kind)}">${it.kind === 'svara' ? 'svara' : 'letters'}</span>${knockOn(it) ? '<span class="tag knock">knock-on of the card above</span>' : ''}
    ${it.note ? `<span class="note">${esc(it.note)}</span>` : ''}${d.applied ? '<span class="tag">applied</span>' : ''}</div>
   <div class="wit">
-   <span class="k">Gold saṃhitā</span><div class="deva g"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gold) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>
-   <span class="k">From the pada</span><div class="deva p"><span class="lem">${esc(it.gen) || '∅'}</span></div>
-   <span class="k">Pada tokens</span><div class="deva"><span class="pd">${esc(it.pada) || '∅'}</span></div>
+   <span class="k">Saṃhitā</span><div class="deva g"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gold) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>
+   <span class="k">Rebuilt from pada</span><div class="deva p"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gen) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>
+   <span class="k">Pada word(s)</span><div class="deva"><span class="pd">${esc(it.pada) || '∅'}</span></div>
   </div>
   <div class="vs">${VERDICTS.map(([k, l]) => `<button type="button" data-id="${esc(it.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}
-   ${sug && !v ? `<button type="button" class="sug" data-id="${esc(it.id)}" data-v="fix-pada" title="Gold right; pada becomes ${esc(it.pada_new)}">Take suggestion: ${esc(it.pada_new)}</button>` : ''}</div>
+   ${sug && !v ? `<button type="button" class="sug" data-id="${esc(it.id)}" data-v="fix-pada" title="Saṃhitā right; pada becomes ${esc(it.pada_new)}">Fix the pada to ${esc(it.pada_new)}</button>` : ''}</div>
   <div class="edits">
-   ${showP ? `<div><label for="pn-${esc(it.id)}">Pada correction (tokens separated by ।)</label><input id="pn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="pada_new" value="${esc(pn)}"></div>` : ''}
-   ${showG ? `<div><label for="gn-${esc(it.id)}">Gold correction</label><input id="gn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="gold_new" value="${esc(gn)}"></div>` : ''}
+   ${showP ? `<div><label for="pn-${esc(it.id)}">Corrected pada word(s), separated by ।</label><input id="pn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="pada_new" value="${esc(pn)}"></div>` : ''}
+   ${showG ? `<div><label for="gn-${esc(it.id)}">Corrected saṃhitā word</label><input id="gn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="gold_new" value="${esc(gn)}"></div>` : ''}
    ${v ? `<div><label for="nt-${esc(it.id)}">Note (optional)</label><input class="note-in" id="nt-${esc(it.id)}" data-id="${esc(it.id)}" data-f="note" value="${esc(d.note || '')}"></div>` : ''}
   </div></article>`;
 }
