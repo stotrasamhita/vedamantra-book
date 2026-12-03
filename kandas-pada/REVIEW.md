@@ -90,3 +90,7 @@ avagraha ऽ/ऽऽ written in Rudraprashna (9), words joined/split (6: गि�
 - Result: TS 4.5 rebuilds from the TSV pada and from the Rudra pada alike — svaras 2889/2889, letters
   26/27 (the deliberate ब्भुज). Rudraprashna differs from the saṃhitā only in avagraha ऽ and the spacing of
   परि॑ब्भुज / अ॒स्मिन् म॑ह॒त्य॑र्ण॒वे᳚.
+- Rudraprashna and the saṃhitā of 4.5 are now identical (word for word, svaras and avagraha included).
+  Avagraha follows Rudraprashna, i.e. the pada: ऽ where a short अ of the next word is elided
+  (माऽरो, राऽपा), ऽऽ where an आ merges (चाऽऽहनन्याय), with its svara where it carries one (तवा॒ऽ॒ऽ॒रे).
+  R0 spelling: `\-ऽ`, `\-ऽऽ\-`. Spacing as in the saṃhitā (परि॑ ब्भुज, अ॒स्मिन्म॑ह॒त्य॑र्ण॒वे᳚).

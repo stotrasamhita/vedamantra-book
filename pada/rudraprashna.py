@@ -45,6 +45,9 @@ def main():
     gw, gpid = [], []
     for q in pids:
         for w in norm_text(gold[q]['text']):
+            if gw and gw[-1].endswith('-'):          # word split across a panchāśat end
+                gw[-1] = gw[-1][:-1] + w
+                continue
             gw.append(w); gpid.append(q)
     lines = open(SRC, encoding='utf-8').read().split('\n')
     body = '\n'.join(l for l in lines if not l.startswith('%'))
