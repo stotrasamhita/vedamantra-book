@@ -46,13 +46,42 @@ def letter_items(pada, gold, anus):
         srcmap = {}
         gen, _ = S.generate(items, choices, srcmap=srcmap)
         bad = V.anuvaka_diffs(pids, gen, gold, 0)
+        # per panchāśat word lists; a word split across a panchāśat end (उद॑जय॒- | द्वरु॑णो॒ in the
+        # saṃhitā, उदजयद्- | वरुणो rebuilt) is joined and compared in the second panchāśat
+        W = {}
+        for q in pids:
+            chunks = list(srcmap.get(q, []))
+            W[q] = [[V.norm(c[0], 2) for c in chunks], [c[1] for c in chunks], gold_words(gold[q]['text'])]
+        for a_, b_ in zip(pids, pids[1:]):
+            gsplit = gold[a_]['text'].rstrip().rstrip('~').endswith('-')
+            nsplit = bool(srcmap.get(a_)) and srcmap[a_][-1][0].rstrip().endswith('-')
+            if not (gsplit or nsplit):
+                continue
+            A_, B_ = W[a_], W[b_]
+            # the splitting side always joins its two halves; the other side may have put the
+            # whole word on either side of the boundary (वो | भक्षीयेत्याहो against भक्षी॒ये- | त्या॒हो,
+            # or पुरोडाशो | भवति against पुरो॒डाशो॑- | भवति): it joins only if that fits better
+            if A_[0] and B_[0] and A_[2] and B_[2]:
+                def close(x, y):
+                    return difflib.SequenceMatcher(None, V.norm(x, 0), V.norm(y, 0)).ratio()
+                gj = plain(A_[2][-1] + B_[2][0])
+                nj = A_[0][-1] + B_[0][0]
+                if gsplit and not nsplit:
+                    join_n, join_g = close(nj, gj) > close(B_[0][0], gj), True
+                elif nsplit and not gsplit:
+                    join_g, join_n = close(gj, nj) > close(plain(B_[2][0]), nj), True
+                else:
+                    join_g = join_n = True
+                if join_n:
+                    B_[0][0] = A_[0].pop() + B_[0][0]
+                    B_[1][0] = A_[1].pop() + B_[1][0]
+                if join_g:
+                    B_[2][0] = A_[2].pop() + B_[2][0]
+            bad[b_] = bad[b_] or bad[a_]
         for q in pids:
             if not bad[q]:
                 continue
-            chunks = [c for c in srcmap.get(q, [])]
-            gw = [w for w in (V.norm(c[0], 2) for c in chunks)]
-            gsrc = [c[1] for c in chunks]
-            gold_acc = gold_words(gold[q]['text'])
+            gw, gsrc, gold_acc = W[q]
             gold_pl = [plain(w) for w in gold_acc]
             sm = difflib.SequenceMatcher(None, gw, gold_pl, autojunk=False)
             for op, i1, i2, j1, j2 in sm.get_opcodes():
@@ -151,7 +180,15 @@ def main(out=None):
     for pid in pada:
         if tuple(map(int, pid.split('.')))[:len(upto)] < upto:
             anus.setdefault(pid.rsplit('.', 1)[0], []).append(pid)
-    items = letter_items(pada, gold, anus) + svara_items(pada, gold, anus)   # then run triage.py
+    items = letter_items(pada, gold, anus) + svara_items(pada, gold, anus)
+    exc = set()
+    fx = os.path.join(T.ROOT, 'kandas-pada', 'exceptions.tsv')
+    if os.path.exists(fx):
+        for ln in open(fx, encoding='utf-8').read().split('\n')[1:]:
+            if ln.strip():
+                c = ln.split('\t')
+                exc.add((c[0], c[1]))
+    items = [it for it in items if (it['pid'], it['gold']) not in exc]   # then run triage.py
     refs = T.prashna_refs(pada)
     for it in items:
         it['ref'] = refs[it['pid']]

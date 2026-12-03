@@ -72,8 +72,11 @@ def gold_edit(pid, old, new, before=''):
         return f'"{old}" occurs {len(hits)}× in the block'
     h = hits[0]
     rep = re.sub(r'\s+([।॥])', r'\1', new.strip())
-    if '\\-' in h.group() and '\\-' not in rep and 'ऽ' in rep:
-        rep = rep.replace('ऽ', '\\-ऽ', 1)
+    if rep[-1:] in '।॥' and old.strip()[-1:] not in '।॥' and re.match(r'\s*[।॥]', block[h.end():]):
+        rep = rep[:-1]                     # the daṇḍa is already there
+    if '\\-' not in rep:                 # R0 writes avagraha as \-ऽ and \-ऽऽ\-
+        rep = re.sub('((?:ऽ[\u0951\u0952\u1cda]*)+)',
+                     lambda m: '\\-' + m.group(1) + ('\\-' if m.group(1).count('ऽ') > 1 else ''), rep)
     src = src[:m.end()] + block[:h.start()] + rep + block[h.end():] + src[end:]
     open(R0, 'wb').write(src.encode('utf-8'))
     return None
