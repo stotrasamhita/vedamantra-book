@@ -78,3 +78,15 @@ avagraha ऽ/ऽऽ written in Rudraprashna (9), words joined/split (6: गि�
   saṃhitā is right.
 - 4.5.9.2 आक्खिद॒ते/प्रक्खिद॒ते (saṃhitā, pada) vs आख्खिद॒ते (Rudraprashna, Rudra pada): doubling an aspirate
   takes the unaspirated stop first (क्ख), so the saṃhitā is right.
+
+### Rudram closed (2026-12-03)
+- गिरिशन्त (4.5.1.1): Rudra's गिरि॑श॒न्त taken (the TSV's गि॒रि॒श॒न्त is wrong).
+- **परि॑ ब्भुज (4.5.1.4) is deliberate** (doubled bh as recited); the generator gives परि भुज, so this one
+  letters difference is expected and is not an error in either text.
+- `mantras/RudraPadaPatha.tex` brought in line: अ॒भीति॑, अच्छ॑, मृ॒ड (×2), रक्ष॑, अध॑, इति॒ before वि-/तक्ष॑-,
+  श॒तध॑न्वने, आ॒शुर॑थाय, श्रुत-से॒नाय॑, उ॒त्तर॑णाय, आ॒क्खि॒द॒त / प्र॒क्खि॒द॒त (the \akhkhi macro dropped), त्विषी᳚-.
+- `mantras/RudraPrashnah.tex`: अ॑दृश॒न्नदृ॑शन्, आक्खिद॒ते, प्रक्खिद॒ते; word spacing as in the pada:
+  गिरि॑शन्ता॒भि चा॑कशीहि, गिरि॒शाच्छा॑ वदामसि, प्र भ॑रामहे, परि॑ णो.
+- Result: TS 4.5 rebuilds from the TSV pada and from the Rudra pada alike — svaras 2889/2889, letters
+  26/27 (the deliberate ब्भुज). Rudraprashna differs from the saṃhitā only in avagraha ऽ and the spacing of
+  परि॑ब्भुज / अ॒स्मिन् म॑ह॒त्य॑र्ण॒वे᳚.
