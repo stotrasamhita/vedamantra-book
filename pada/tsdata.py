@@ -92,6 +92,8 @@ def parse_pada_row(text):
         if not vakyas:
             vakyas.append([])
         vakyas[-1].append(tok)
+    if m and re.search('।।|॥', m.group(0)) and vakyas and vakyas[-1] and vakyas[-1][-1] != '||':
+        vakyas[-1].append('||')            # a ṛk ending with the panchāśat: keep its pause
     return vakyas, serial
 
 

@@ -153,10 +153,16 @@ def svara_items(pada, gold, anus):
             q = pids[next(i for i, bd in enumerate(bounds) if ws < bd)]
             idxs = [k for k, g in enumerate(gv) if ws <= g[2] < we]
             gen_w = render_marks(gslp, ws, we, gv, marks, idxs)
-            toks = []
+            # every pada word in the span, including those whose vowel merged away (अधि in
+            # ए॒षोऽद्ध्यप॑थेनैति, इ॒व in मा॒तेवा᳚स्मा)
+            toks, ss = [], [src[k] for k in idxs if src[k] is not None]
+            for j in (range(min(ss), max(ss) + 1) if ss else []):
+                if not toks or toks[-1] != pv[j][6]:
+                    toks.append(pv[j][6])
+            id_toks = []                       # the id keeps the older vowel-only word list, so decisions stay attached
             for k in idxs:
-                if src[k] is not None and pv[src[k]][6] not in toks:
-                    toks.append(pv[src[k]][6])
+                if src[k] is not None and pv[src[k]][6] not in id_toks:
+                    id_toks.append(pv[src[k]][6])
             rules = sorted({why[k] for k in ks if why[k]})
             p_old = ' । '.join(toks)
             p_new = ' । '.join(SUGGEST.get(t, t) for t in toks)
@@ -164,7 +170,7 @@ def svara_items(pada, gold, anus):
             pre = gslp[max(0, ws - 60):ws].split(' ')[-4:]
             post = gslp[we:we + 60].split(' ')[:4]
             out.append(dict(
-                id=iid('svara', q, gslp[ws:we], p_old), kind='svara', pid=q,
+                id=iid('svara', q, gslp[ws:we], ' । '.join(id_toks)), kind='svara', pid=q,
                 gold=g_old, gen=to_dev(gen_w), before=to_dev(' '.join(pre)).strip(),
                 after=to_dev(' '.join(post)).strip(), pada=p_old,
                 gold_old=g_old, pada_old=p_old, pada_new=p_new, gold_new=g_old,
