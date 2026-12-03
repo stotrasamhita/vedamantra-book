@@ -3,7 +3,8 @@
 Usage: apply_decisions.py DECISIONS.jsonl
   each line: {"id": ..., "data": {pid, verdict, pada_old, pada_new, gold_old, gold_new, note, applied}}
 fix-pada / fix-both  -> rows appended to kandas-pada/corrections.tsv (old/new on the normalised pada)
-fix-gold / fix-both  -> in-place edit of the panchashat block in kandas/TaittiriyaSamhita-K-P.tex
+fix-gold / fix-both  -> edit of the panchashat block in kandas/TaittiriyaSamhita-Kandas.R0.tex,
+                        then clean_text.py + splitPrashnas.sh regenerate the praśna files
 Prints the ids applied (to be marked applied in the db) and anything that needs a hand edit.
 """
 import json, os, re, sys
@@ -36,21 +37,30 @@ def pada_edits(text, old, new):
     return out
 
 
+R0 = os.path.join(T.KANDAS, 'TaittiriyaSamhita-Kandas.R0.tex')
+
+
 def gold_edit(pid, old, new):
-    k, p = pid.split('.')[:2]
-    fn = os.path.join(T.KANDAS, f'TaittiriyaSamhita-{k}-{p}.tex')
-    src = open(fn, encoding='utf-8').read()
+    """Edit the master saṃhitā (TaittiriyaSamhita-Kandas.R0.tex, CRLF kept) inside the %pid block.
+    Run regenerate_gold() afterwards: clean_text.py + splitPrashnas.sh rebuild the praśna files."""
+    src = open(R0, 'rb').read().decode('utf-8')
     m = re.search(r'^%' + re.escape(pid) + r'\s*$', src, re.M)
     if not m:
-        return f'no block %{pid} in {os.path.basename(fn)}'
+        return f'no block %{pid} in R0'
     nxt = re.compile(r'^%\d+\.\d+\.\d+\.\d+\s*$', re.M).search(src, m.end())
     end = nxt.start() if nxt else len(src)
     block = src[m.end():end]
     if block.count(old) != 1:
         return f'"{old}" occurs {block.count(old)}× in the block'
     src = src[:m.end()] + block.replace(old, new, 1) + src[end:]
-    open(fn, 'w', encoding='utf-8').write(src)
+    open(R0, 'wb').write(src.encode('utf-8'))
     return None
+
+
+def regenerate_gold():
+    import subprocess
+    subprocess.run(['python3', 'clean_text.py'], cwd=T.KANDAS, check=True)
+    subprocess.run(['bash', 'splitPrashnas.sh'], cwd=T.KANDAS, check=True, stdout=subprocess.DEVNULL)
 
 
 def main(path):
@@ -77,6 +87,8 @@ def main(path):
                 ok = False
         if ok:
             applied.append(d['id'])
+    if any(d['data'].get('verdict') in ('fix-gold', 'fix-both') for d in decs):
+        regenerate_gold()
     if rows:
         with open(T.CORRECTIONS_TSV, 'a', encoding='utf-8') as fh:
             for r in rows:

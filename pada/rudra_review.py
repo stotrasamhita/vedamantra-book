@@ -142,9 +142,14 @@ def main():
                     next=' । '.join(PS.style(t) for t in ptoks[i + 1:i + 3])))
     # saṃhitā suspects: where the saṃhitā rebuilt from the current pada still disagrees
     from review_export import letter_items, svara_items
+    GIRI = ('Follows from choosing TSV’s गि॒रि॒श॒न्त on the pada card. The Rudra pada (गिरि॑शन्त), this '
+            'saṃhitā and Rudraprashna (शन्त॑मया॒ गिरि॑शन्ता॒भि) all accent the vocative here. Choosing Rudra on '
+            'that card makes this one go away.')
     NOTES = {
         'ग्रा॒मे॑': 'ग्रा is udātta (pada ग्रामे॑), so it takes no mark; the ॒ looks stray',
         'तया॒स्मान् वि॒श्वत॒स्त्वम॑यक्ष॒मया॒': 'pada अ॒य॒क्ष्मया॑ (no अ between क्ष and म); with the marks this gives त्वम॑य॒क्ष्मया॒',
+        'शन्त॑मया॒': GIRI,
+        'गिरि॑शन्ता॒भि': GIRI,
         'ब्भुज': 'pada भु॒ज॒. Is the doubled ब्भ (after परि॑ and a space) the recitation tradition, or a typo?',
         'रु॒द्रोत': 'vocative रुद्र mid-pāda is unaccented; उ॒त has udātta on त, so ॒ belongs on द्रो',
         'इष॑वः': 'last word of 4.5.3: the ॒ before परा (udātta) is not written at this panchāśat end',

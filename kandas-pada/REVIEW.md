@@ -62,3 +62,19 @@ Result for TS 4.5: letters 26/27 panchāśats, svaras 2884/2889 marks.
 - 4.5.1.3 / 4.5.10.4: no ॒ before an udātta across a panchāśat end (इष॑वः~(३) परा॒, पिना॑कं~(२४) बिभ्र॒त्);
   elsewhere the saṃhitā does mark it, so these two look like omissions.
 - 17 places in TS 1–5 where a ॒ before र्+sibilant is not repeated on the र् (122 places do).
+
+### Rudram review applied (2026-12-03)
+Pada: Rudra readings taken for निषङ्गथिः (no avagraha), अघा-योः, त्विषी-मते, व्युप्त-केशाय, तीक्ष्ण-इ॒ष॒वे॒ (plus the
+earlier शिवाम्, अपरजाय, वर्षम्, धन्वकृत्-भ्यः, संवृध्वने); गिरिशन्त reverted to the TSV's गि॒रि॒श॒न्त by choice
+(this leaves 2 svara marks in 4.5.1.1 unmatched; see the two saṃhitā cards).
+Saṃhitā (edited in `TaittiriyaSamhita-Kandas.R0.tex`, regenerated with clean_text.py + splitPrashnas.sh):
+इष॑वः॒~(३), तया॒\-ऽस्मान् … त्वम॑य॒क्ष्मया॒, पु॒ष्टं ग्रामे॑, रुद्रो॒त, पिना॑कं॒~(२४). परि॑ ब्भुज kept.
+
+### Rudraprashna (mantras/RudraPrashnah.tex) as a third witness
+`pada/rudraprashna.py` → `kandas-pada/build/rudraprashna-vs-gold.tsv`. Against the corrected saṃhitā of 4.5:
+all five saṃhitā fixes above are what Rudraprashna reads. Remaining differences are style only —
+avagraha ऽ/ऽऽ written in Rudraprashna (9), words joined/split (6: गिरि॑शन्ता॒भिचा॑कशीहि, परि॑ब्भुज, …) — except:
+- 4.5.1.3 अ॑दृश॒न्नदृ॑शन् (saṃhitā) vs अ॑दृश॒न्न॒दृ॑शन् (Rudraprashna): the pada अदृ॑शन् has udātta on अ, so the
+  saṃhitā is right.
+- 4.5.9.2 आक्खिद॒ते/प्रक्खिद॒ते (saṃhitā, pada) vs आख्खिद॒ते (Rudraprashna, Rudra pada): doubling an aspirate
+  takes the unaspirated stop first (क्ख), so the saṃhitā is right.
