@@ -19,7 +19,7 @@ YAN = {'i': 'y', 'I': 'y', 'u': 'v', 'U': 'v', 'f': 'r', 'F': 'r', 'x': 'l'}
 PLUTA = '(३)'
 
 # words whose visarga is an underlying r (take r before vowels / voiced, even after a/A)
-R_STEMS = {'punaH', 'antaH', 'prAtaH', 'ahaH'}
+R_STEMS = {'punaH', 'antaH', 'prAtaH', 'ahaH', 'suvaH', 'akaH'}
 SA_WORDS = {'saH', 'ezaH', 'syaH'}
 
 
@@ -40,6 +40,8 @@ def vowel_sandhi(L, R):
     lf, rf = L[-1], R[0]
     if lf in 'aA':
         if rf in 'aA':
+            if len(R) == 1:
+                return L[:-1] + 'A', '', '', 'V-savarna-lone'   # नाम्ना + आ + इहि -> नाम्नेहि
             if lf == 'A' and rf == 'a':
                 return L, "'" + R[1:], '', 'V-A+a-avagraha'      # TS: मा ऽघशꣳसः
             if rf == 'A':
@@ -62,6 +64,8 @@ def vowel_sandhi(L, R):
     if lf in 'eo':
         if rf == 'a':
             return L, "'" + R[1:], '', 'V-eo+a-purvarupa'
+        if lf == 'o':
+            return L[:-1] + 'av' + R, '', '', 'V-o-av'          # कृशानवेते, विष्णवुत (vocatives)
         return L[:-1] + 'a', R, ' ', 'V-eo-elide'
     if lf == 'E':
         return L[:-1] + 'A', R, ' ', 'V-E-elide'
@@ -76,7 +80,8 @@ def visarga_sandhi(L, R, lastw):
     stem = L[:-1]
     if lastw in SA_WORDS and not is_vowel(rf):
         return stem, R, ' ', 'H-saH'
-    if pre in 'aA' and lastw in R_STEMS and (is_vowel(rf) or rf in VOICED_CONS):
+    if pre in 'aA' and lastw in R_STEMS and (is_vowel(rf) or rf in VOICED_CONS) \
+            and not (lastw == 'suvaH' and rf == 'r'):
         if rf == 'r':
             return stem, R, ' ', 'H-r+r'
         return stem + 'r', R, '', 'H-rstem'
@@ -155,6 +160,8 @@ def cons_sandhi(L, R):
                 return stem + 'l', R, '', 'C-t+l'
             if rf == 's':
                 return stem + 'T', R, '', 'C-t+s-ths'
+        if base in 'kw' and rf == 'S':
+            return stem + base, 'C' + R[1:], '', 'C-k/w+S-ch'
         if base == 'w' and rf == 's':
             return L + 'T', R, '', 'C-w+s-ths'
         if base == 'k' and rf == 's':
@@ -194,7 +201,15 @@ def join(L, R, pragrhya=False, lastw='', upasarga=False):
     if upasarga and L[-1:] in 'aA' and R[:1] == 'f':
         return L[:-1] + 'Ar' + R[1:], '', '', 'V-upasarga+f-vrddhi'   # आ+ऋच्छति -> आर्च्छति
     if re.search(r'\(३\)H$', L):
-        return L[:-1], R, ' ', 'pluta-H'
+        if is_vowel(R[0]):
+            return L[:-1], R, ' ', 'pluta-H'
+        if R[0] in VOICED_CONS and L[-5:-4] not in ('a', 'A'):
+            return L[:-1] + 'r', R, '', 'pluta-H-r'         # अग्नी(३)र्नोपस्थे
+        return L, R, ' ', 'pluta-H-keep'                    # पत्नीवा(३)ः सजूः
+    if lastw == 'u' and R.startswith('su') and L.endswith('u'):
+        return L[:-1] + 'U', 'zu' + R[2:], ' ', 'U-zu'           # ऊ॒ षु
+    if lastw in ('su', 'uru') and R == 'naH':
+        R = 'RaH'                                               # षु णः, उरु णः
     if lastw in ('tu', 'nu') and R in ('vE', 'vA'):
         return L[:-1] + R, '', '', 'tu-vai'
     lf = L[-1]
@@ -218,6 +233,7 @@ def pada_head_slp(w):
     # pada doubles y/v/l after anusvara: सव्वँथ्सर -> संवथ्सर, शय्योँः -> शंयोः
     w = re.sub(r'([yvl])\1([aAiIuUfeEoO])!', r'M\1\2', w)
     w = w.replace('ndD', 'nD').replace('ttr', 'tr')
+    w = re.sub(r'k(?=s)', 'K', w)                           # ऋक्साम -> ऋख्साम (TS writes ख्स)
     return w
 
 
@@ -262,6 +278,9 @@ def alternatives(L, R, prim, lastw, vb=False):
     if lastw in SATVA_UPA and lastw not in SATVA_DEFAULT and R[:1] == 's' and len(R) > 1:
         R2 = 'z' + ({'t': 'w', 'T': 'W'}.get(R[1], R[1])) + R[2:]
         alts.append((L + R2, '', '', 'satva-alt'))
+    if lastw == 'saH' and rule == 'H-aH+V':
+        a = vowel_sandhi('sa', R)
+        alts.append((L[:-3] + a[0], a[1], a[2], 'H-saH+V-merge'))     # स इत् -> सेत्
     if rule == 'V-eo+a-purvarupa':
         alts.append((L, R, ' ', 'V-eo+a-keep'))
     elif rule == 'H-aH+a':
@@ -270,8 +289,8 @@ def alternatives(L, R, prim, lastw, vb=False):
         alts.append((L[:-1] + 'Y', R, '', 'C-n+c-Yc'))
     elif rule == 'C-n-join' and R[:1] in 'tT':
         alts.append((L[:-1] + '$s', R, '', 'C-n+t-Ms'))
-    elif rule == 'V-eo-elide' and L[-1] == 'o':
-        alts.append((L[:-1] + 'av' + R, '', '', 'V-o-av'))
+    elif rule == 'V-o-av':
+        alts.append((L[:-1] + 'a', R, ' ', 'V-eo-elide'))
     elif rule == 'C-n+V' and L[-2:-1] in 'AIU':
         alts.append((L[:-1] + '#', R, ' ', 'C-long+n+V-gm'))
     elif rule == 'H-keep' and R[:1] in 'pPkK':
@@ -335,6 +354,8 @@ def generate(items, choices=None, log=None, start=0):
                 pid, pending = pending, None
             cur, cur_prag, lastw, last_upa = w, prag, w, kind == 'upasarga'
             continue
+        if (cur.endswith('nn') and cur[-3:-2] in SHORT) or cur.endswith('NN'):
+            cur = cur[:-1]                   # pada/pause form न्न् -> न् before a following word
         prim = join(cur, w, cur_prag, lastw, last_upa)
         alts = alternatives(cur, w, prim, lastw, vb)
         vb = False

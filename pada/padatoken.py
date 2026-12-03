@@ -70,7 +70,11 @@ def tail_sub(body, plain, repl):
     if not m:
         return None
     acc = ''.join(c for c in m.group(0) if c in ACC)
-    return body[:m.start()] + repl + acc
+    pre = body[:m.start()]
+    if repl[:1] and '\u093e' <= repl[0] <= '\u094c':       # vowel sign: goes before accents
+        p2, pacc = split_trailing_acc(pre)
+        return p2 + repl + pacc + acc
+    return pre + repl + acc
 
 
 def restore_head(fused, split_final):

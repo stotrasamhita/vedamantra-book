@@ -3,7 +3,7 @@
 Levels: L0 letters only (no accents/spaces/avagraha/dandas/'-'; nasal forms unified)
         L1 letters + avagraha + nasal forms (accents, spaces, dandas ignored)
         L2 L1 + spaces and dandas
-Usage: validate.py LEVEL [NSHOW] [words]
+Usage: [OPT=1] [UPTO=6.1] validate.py LEVEL [NSHOW] [words]
 Writes kandas-pada/build/validate-L?.tsv.
 """
 import difflib, os, re, sys
@@ -15,6 +15,8 @@ from translit import to_slp, to_dev
 import sandhi as S
 
 ACC = re.compile('[\\^_"]')
+# particles ending in -o that stay pragrhya in samhita (P. 1.1.15 ot)
+PRAGRHYA_O = {'aTo', 'uto', 'upo', 'mo', 'so', 'o', 'pro', 'ho', 'imo', 'taTo'}
 
 
 def items_of(rec):
@@ -37,7 +39,10 @@ def items_of(rec):
                 else:
                     alt = ('eti', 'plain', 'eti-as-verb')
             w = S.pada_head_slp(ACC.sub('', to_slp(p['head'])))
-            out.append(('w', w, kind == 'pragrhya' or p.get('pragrhya', False), kind, alt))
+            prag = kind == 'pragrhya' or p.get('pragrhya', False)
+            if prag and w.endswith('o') and w not in PRAGRHYA_O:
+                prag = False      # vocative -o: pragrhya only before iti in the pada (P. 1.1.16)
+            out.append(('w', w, prag, kind, alt))
     return out
 
 
@@ -259,6 +264,11 @@ def anuvaka_diffs(pids, gen, gold, level):
 def main(level=0, show=40, mode='chars'):
     pada, _, _ = T.load_pada()
     gold = T.load_gold()
+    upto = os.environ.get('UPTO')  # e.g. UPTO=6.1 -> only panchashats before TS 6.1
+    if upto:
+        lim = tuple(map(int, upto.split('.')))
+        pada = OrderedDict((k, v) for k, v in pada.items()
+                           if tuple(map(int, k.split('.')))[:len(lim)] < lim)
     gen, rulec = generate_all(pada, gold, opt=bool(os.environ.get('OPT')))
     anu = OrderedDict()
     for pid in pada:
