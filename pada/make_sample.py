@@ -18,7 +18,7 @@ def pada_tex(rec):
     s = ' । '.join(toks)
     s = s.replace(' । ॥ । ', ' ॥ ').replace(' । ॥', ' ॥')
     s = re.sub(r'(\S)-(\S)', r'\1-\\allowbreak{}\2', s)       # compound hyphen: keep, allow a break
-    s = s.replace(' । ', '~। ').replace(' ॥', '~॥')                 # no daṇḍa at a line start
+    s = s.replace(' । ', '। ').replace(' ॥', '॥')                    # daṇḍa attached to the word
     ser = f' ({str(rec["serial"]).translate(DIG)})' if rec.get('serial') else ''
     num = rec['id']
     return f'\\padanum{{{num}}}~{s}{ser}'

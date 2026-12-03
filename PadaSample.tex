@@ -1,5 +1,6 @@
 % !TeX program = XeLaTeX
-% !TeX root = SamhitaBook-kindle.tex
+% !TeX root = PadaSample.tex
+% Pada sample on the kindle-scribe page (driver copied from SamhitaBook-kindle-scribe.tex)
 \documentclass[oneside,14pt]{book}
 \usepackage{etoolbox}
 \usepackage{extsizes}
@@ -7,8 +8,8 @@
 
 \newbool{kindle}
 \newbool{print}
-\setbool{kindle}{false}
-\setbool{print}{true}
+\setbool{kindle}{true}
+\setbool{print}{false}
 \ifbool{kindle}{\usepackage[paperwidth=140mm,paperheight=185mm,left=3mm,right=3mm,top=9mm,bottom=9mm]{geometry}
 \addtolength{\headsep}{-8mm}
 \addtolength{\footskip}{-4mm}
