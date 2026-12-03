@@ -151,7 +151,7 @@ def main(out=None):
     for pid in pada:
         if tuple(map(int, pid.split('.')))[:len(upto)] < upto:
             anus.setdefault(pid.rsplit('.', 1)[0], []).append(pid)
-    items = letter_items(pada, gold, anus) + svara_items(pada, gold, anus)
+    items = letter_items(pada, gold, anus) + svara_items(pada, gold, anus)   # then run triage.py
     refs = T.prashna_refs(pada)
     for it in items:
         it['ref'] = refs[it['pid']]

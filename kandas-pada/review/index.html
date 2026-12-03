@@ -66,6 +66,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .how dl{display:grid;grid-template-columns:6em 1fr;gap:4px 10px;margin:8px 0}.how dd{margin:0}.how p{margin:6px 0}
 .sw{font-size:12px;border-radius:5px;padding:1px 6px}.sw.g{background:var(--gold-bg);color:var(--gold)}.sw.p{background:var(--pada-bg);color:var(--pada)}
 .tag.knock{color:var(--mute);font-style:italic}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.seg button{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:6px 11px;min-height:40px;font:500 14px var(--ui);cursor:pointer}
+.seg button small{color:var(--mute);font-weight:400;margin-left:4px;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:var(--gold-bg);color:var(--gold)}
+.tri{font-size:13px;color:var(--mute);max-width:75ch}.tag.t-samhita{color:var(--gold);border-color:currentColor}.tag.t-rule{color:var(--ok);border-color:currentColor}.tag.t-pada{color:var(--pada);border-color:currentColor}
 .empty{color:var(--mute);padding:40px 0;text-align:center}
 .off{background:var(--pada-bg);color:var(--pada);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:12px}
 @media(max-width:600px){.wit{grid-template-columns:minmax(0,1fr)}.wit .k{text-align:left}h1{font-size:28px}.deva{font-size:19px}}
@@ -73,7 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </style></head><body>
 <div class="wrap">
   <h1>Pada ↔ saṃhitā review</h1>
-  <p class="lead">Each card is one word where the two texts disagree, in its letters or its svaras. Decide which text is wrong. Decisions save as you click; when a batch is done, tell Claude to apply them.</p>
+  <p class="lead">Each card is one word where the two texts disagree, in its letters or its svaras. Decide which text is wrong. Start with <b>Likely saṃhitā mistakes</b>: words whose saṃhitā form is found nowhere else in TS 1–5 while the rebuilt form is common, or whose svara mark sits one syllable off. <b>Likely a rule</b> gathers changes that recur in the same word; those are probably both right, with a rule still to find. Decisions save as you click; when a batch is done, tell Claude to apply them.</p>
   <details class="how"><summary>How to read a card</summary>
    <dl>
     <dt><span class="sw g">Saṃhitā</span></dt><dd>The word as it is in the saṃhitā book (<code>kandas/*.tex</code>), with a few words either side in grey.</dd>
@@ -83,6 +88,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
    <p>If the saṃhitā line is right, the pada is wrong: choose <b>Fix the pada</b> and correct the pada word. If the rebuilt line is right, choose <b>Fix the saṃhitā</b>. If both texts are right and the rebuilding rule is at fault, choose <b>Neither — rule problem</b>. A card marked <i>knock-on</i> follows from the card above it (one wrong svara shifts the marks of the next word); settle the first and the knock-on usually goes away.</p>
   </details>
   <div class="bar">
+    <div class="seg" id="focus" role="group" aria-label="Focus"></div>
     <nav class="prs" id="prs" aria-label="Prashnas"></nav>
     <div class="row2">
       <label>Show <select id="fkind"><option value="">all kinds</option><option value="letters">letters</option><option value="svara">svaras</option></select></label>
@@ -110,12 +116,23 @@ const sticky = new Set();   // decided in this view: stay visible until the view
 let col = null;
 const saveEl = document.getElementById('save');
 const prOf = pid => pid.split('.').slice(0, 2).join('.');
-const cur = () => { const h = location.hash.replace('#p', '').replace('-', '.'); return byPr.has(h) ? h : [...byPr.keys()][0]; };
+const cur = () => { const h = location.hash.replace('#p', '').replace('-', '.'); return byPr.has(h) ? h : 'all'; };
+const FOCI = [['samhita', 'Likely saṃhitā mistakes'], ['open', 'Unclear'], ['rule', 'Likely a rule to find'], ['pada', 'Likely pada mistakes'], ['', 'Everything']];
+const TRI = {samhita: 'likely saṃhitā mistake', rule: 'likely a rule', pada: 'likely pada mistake', open: 'unclear'};
+let focus = 'samhita';
+const inFocus = i => !focus || i.triage === focus;
+function focusButtons() {
+  document.getElementById('focus').innerHTML = FOCI.map(([k, l]) => {
+    const n = ITEMS.filter(i => (!k || i.triage === k) && !dec[i.id]?.verdict).length;
+    return `<button type="button" data-f="${k}" aria-pressed="${focus === k}">${l}<small>${n}</small></button>`;
+  }).join('');
+}
 
 function prButtons() {
   const c = cur();
-  document.getElementById('prs').innerHTML = [...byPr.keys()].map(p => {
-    const its = byPr.get(p), open = its.filter(i => !dec[i.id]?.verdict).length;
+  document.getElementById('prs').innerHTML = ['all', ...byPr.keys()].map(p => {
+    const its = (p === 'all' ? ITEMS : byPr.get(p)).filter(inFocus), open = its.filter(i => !dec[i.id]?.verdict).length;
+    if (p === 'all') return `<button class="pr" data-p="all" aria-current="${c === 'all'}">All praśnas<small>${open} open</small></button>`;
     return `<button class="pr${open ? '' : ' done'}" data-p="${esc(p)}" aria-current="${p === c}">${esc(p)}<small>${open ? open + ' open' : 'done'}</small></button>`;
   }).join('');
 }
@@ -132,8 +149,9 @@ function card(it) {
   const sug = it.pada_new !== it.pada_old;
   const showP = v === 'fix-pada' || v === 'fix-both', showG = v === 'fix-gold' || v === 'fix-both';
   return `<article class="card${d.applied ? ' applied' : ''}" id="c-${esc(it.id)}" ${v ? 'data-v="' + esc(v) + '"' : ''}>
-  <div class="hd"><span class="pid" title="kāṇḍa.praśna.anuvāka.panchāśat ${esc(it.pid)}">TS ${esc(it.ref || it.pid)}</span><span class="tag ${esc(it.kind)}">${it.kind === 'svara' ? 'svara' : 'letters'}</span>${knockOn(it) ? '<span class="tag knock">knock-on of the card above</span>' : ''}
+  <div class="hd"><span class="pid" title="kāṇḍa.praśna.anuvāka.panchāśat ${esc(it.pid)}">TS ${esc(it.ref || it.pid)}</span><span class="tag ${esc(it.kind)}">${it.kind === 'svara' ? 'svara' : 'letters'}</span><span class="tag t-${esc(it.triage)}">${TRI[it.triage] || ''}</span>${knockOn(it) ? '<span class="tag knock">knock-on of the card above</span>' : ''}
    ${it.note ? `<span class="note">${esc(it.note)}</span>` : ''}${d.applied ? '<span class="tag">applied</span>' : ''}</div>
+  ${it.why ? `<div class="tri">Why: ${esc(it.why)}</div>` : ''}
   <div class="wit">
    <span class="k">Saṃhitā</span><div class="deva g"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gold) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>
    <span class="k">Rebuilt from pada</span><div class="deva p"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gen) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>
@@ -150,12 +168,14 @@ function card(it) {
 
 function render() {
   const p = cur(), fk = document.getElementById('fkind').value, fs = document.getElementById('fstat').value;
-  prButtons();
-  const its = (byPr.get(p) || []).filter(i => (!fk || i.kind === fk) &&
+  prButtons(); focusButtons();
+  const base = p === 'all' ? [...ITEMS].sort((a, b) => focus === 'rule' ? (a.sig < b.sig ? -1 : a.sig > b.sig ? 1 : 0) : a.rank - b.rank) : (byPr.get(p) || []);
+  const all = base.filter(inFocus);
+  const its = all.filter(i => (!fk || i.kind === fk) &&
     (!fs || (fs === 'open' ? (!dec[i.id]?.verdict || sticky.has(i.id)) : !!dec[i.id]?.verdict)));
-  const all = byPr.get(p) || [], done = all.filter(i => dec[i.id]?.verdict).length;
+  const done = all.filter(i => dec[i.id]?.verdict).length;
   const lt = all.filter(i => i.kind === 'letters').length;
-  document.getElementById('tally').innerHTML = `Prashna ${esc(p)}: <b>${done}</b>/${all.length} decided · ${lt} letters, ${all.length - lt} svaras · ${NPAN[p] || '?'} panchāśats`;
+  document.getElementById('tally').innerHTML = `${p === 'all' ? 'All praśnas' : 'Prashna ' + esc(p)}: <b>${done}</b>/${all.length} decided · ${lt} letters, ${all.length - lt} svaras`;
   document.getElementById('cards').innerHTML = its.length ? its.map(card).join('')
     : `<p class="empty">${all.length ? 'Nothing left in this view. Pick the next prashna above.' : 'No disagreements in this prashna.'}</p>`;
 }
@@ -183,6 +203,10 @@ const find = id => ITEMS.find(i => i.id === id);
 document.getElementById('prs').addEventListener('click', e => {
   const b = e.target.closest('.pr'); if (!b) return;
   location.hash = 'p' + b.dataset.p.replace('.', '-');
+});
+document.getElementById('focus').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  focus = b.dataset.f; sticky.clear(); render();
 });
 addEventListener('hashchange', () => { sticky.clear(); render(); scrollTo(0, 0); });
 document.getElementById('fkind').onchange = () => { sticky.clear(); render(); };
