@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rudram Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600&display=swap">
+<style>
+/* VOICE  a collation sheet for one text: quiet, exact, quick to decide
+   IDEA   two witnesses of the Rudram pada laid side by side under the saṃhitā line they make
+   PICTURE the saṃhitā line with its word ringed; below, TSV and Rudra readings as two big choice tiles, differences inked
+   COLOUR white sheet; indigo = saṃhitā, ochre = TSV pada, teal = Rudra pada; green = chosen
+   TYPE   Tiro Devanagari Sanskrit for text, IBM Plex Sans for the apparatus
+   LAYOUT sticky filter strip + tally; cards grouped by panchāśat; tiles side by side, stacked on phones */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#14161c);--sheet:light-dark(#f5f6f8,#1b1e26);--ink:light-dark(#17181c,#e8e9ee);
+ --mute:light-dark(#5e6372,#9aa0b0);--line:light-dark(#dcdfe6,#2d313c);
+ --gold:light-dark(#283593,#9fa8ff);--gold-bg:light-dark(#eceefb,#20243d);
+ --tsv:light-dark(#9a4d06,#f0a75a);--tsv-bg:light-dark(#fbf0e4,#33261a);
+ --rud:light-dark(#0b6b73,#6fd0d8);--rud-bg:light-dark(#e2f3f4,#15302f);
+ --ok:light-dark(#1d7a44,#6fd49a);--ok-bg:light-dark(#e3f4ea,#173326);--warn:light-dark(#a8322d,#f08a84);
+ --deva:"Tiro Devanagari Sanskrit","Noto Serif Devanagari",serif;--ui:"IBM Plex Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:24px max(4vw,14px) 80px}
+h1{font-size:36px;line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);margin:0;max-width:72ch}
+.how{margin-top:10px;font-size:14px;color:var(--mute)}.how summary{cursor:pointer;color:var(--ink);min-height:32px}
+.how p{margin:6px 0;max-width:72ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:16px calc(-1*max(4vw,14px)) 0;padding:10px max(4vw,14px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;font:500 14px var(--ui);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:var(--gold-bg);color:var(--gold)}
+.tally{font-size:14px;font-variant-numeric:tabular-nums}.save{margin-left:auto;color:var(--mute);font-size:13px}
+h2{font:600 15px var(--ui);color:var(--mute);margin:26px 0 8px;font-variant-numeric:tabular-nums}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:14px 16px;display:grid;gap:12px;margin-bottom:12px}
+.card[data-v]{background:var(--sheet)}
+.hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.tag{border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--mute)}
+.tag.ev-rudra{color:var(--rud);border-color:currentColor}.tag.ev-tsv{color:var(--tsv);border-color:currentColor}
+.tag.sam{color:var(--gold);border-color:currentColor}
+.k{font-size:12px;color:var(--mute);margin-bottom:2px}
+.deva{font-family:var(--deva);font-size:22px;line-height:1.9;overflow-wrap:anywhere}
+.ctx{color:var(--mute)}
+.lem{background:var(--gold-bg);color:var(--gold);border-radius:5px;padding:1px 6px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px 10px;text-align:left;cursor:pointer;font:inherit;display:grid;gap:2px}
+.tile .who{font:600 13px var(--ui)}
+.tile.tsv .who{color:var(--tsv)}.tile.rud .who{color:var(--rud)}
+.tile.tsv mark{background:var(--tsv-bg);color:var(--tsv);border-radius:3px}
+.tile.rud mark{background:var(--rud-bg);color:var(--rud);border-radius:3px}
+.tile:hover{border-color:var(--mute)}
+.tile[aria-pressed=true]{border-color:var(--ok);background:var(--ok-bg)}
+.tile[aria-pressed=true] .who::after{content:"  ✓ chosen";color:var(--ok)}
+.tile .now{font:12px var(--ui);color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.row button[aria-pressed=true]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.note{font-size:14px;color:var(--mute);max-width:72ch}
+.ed label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.ed input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 9px;font-family:var(--deva);font-size:20px;line-height:1.7}
+.ed input.plain{font-family:var(--ui);font-size:16px}
+.ed{display:grid;gap:8px}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.off{background:var(--tsv-bg);color:var(--tsv);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:12px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}.deva{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.tile,.card{transition:background .2s,border-color .2s}}
+</style></head><body>
+<div class="wrap">
+  <h1>Rudram review: TS 4.5</h1>
+  <p class="lead">The Rudram pada is checked twice: against the Rudra pada-pāṭha in the book, and against the saṃhitā it should rebuild. Each card is one word to settle. Tap the reading that is right; decisions save as you go. Tell Claude “apply Rudram” when done.</p>
+  <details class="how"><summary>What the cards show</summary>
+    <p><b>Pada cards.</b> The saṃhitā line with the word in question ringed, then the two pada readings: <b style="color:var(--tsv)">TSV</b> (the pada data) and <b style="color:var(--rud)">Rudra</b> (the Rudra pada-pāṭha). Inked letters are where they differ. The tag says what the saṃhitā shows when each reading is joined back: <i>saṃhitā supports Rudra / TSV</i>, or <i>saṃhitā can't tell</i> when the difference lies only in the iti-form or in a lengthening the saṃhitā hides. Where Claude already took Rudra's reading, the card says so; tapping TSV reverts it.</p>
+    <p><b>Saṃhitā cards.</b> Places where the pada, joined back, still disagrees with the saṃhitā book. “Rebuilt” is what the pada gives; the suggestion is editable.</p>
+    <p>Both readings are shown in the book's display style (᳚ for long svarita, म्᳚, svarabhakti र्॒), so style is never the difference.</p>
+  </details>
+  <div class="bar">
+    <div class="seg" id="filt" role="group" aria-label="Show">
+      <button data-f="open" aria-pressed="true">Undecided</button><button data-f="pada" aria-pressed="false">Pada</button><button data-f="samhita" aria-pressed="false">Saṃhitā</button><button data-f="" aria-pressed="false">All</button>
+    </div>
+    <span class="tally" id="tally"></span><span class="save" id="save">Loading…</span>
+  </div>
+  <div id="off" class="off" hidden>Decisions can't be saved in this view. You can still read the cards.</div>
+  <div id="cards"><p class="empty">Loading…</p></div>
+</div>
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ITEMS = [], col = null, filt = 'open';
+const dec = {}, sticky = new Set();
+const saveEl = document.getElementById('save');
+const seg = new Intl.Segmenter('sa', {granularity: 'grapheme'});
+const gs = s => [...seg.segment(s)].map(x => x.segment);
+
+// mark the graphemes of a that are not in the LCS of a and b
+function inked(a, b) {
+  const A = gs(a), B = gs(b), n = A.length, m = B.length;
+  const L = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = '', run = '';
+  const flush = () => { if (run) { out += '<mark>' + esc(run) + '</mark>'; run = ''; } };
+  while (i < n) {
+    if (j < m && A[i] === B[j]) { flush(); out += esc(A[i]); i++; j++; }
+    else if (j < m && L[i][j + 1] >= L[i + 1][j]) j++;
+    else { run += A[i]; i++; }
+  }
+  flush();
+  return out;
+}
+
+const EV = {rudra: ['ev-rudra', 'saṃhitā supports Rudra'], tsv: ['ev-tsv', 'saṃhitā supports TSV'], none: ['', 'saṃhitā can’t tell']};
+
+function padaCard(it, d) {
+  const v = d.verdict || '';
+  const [ec, et] = EV[it.evidence];
+  const now = it.applied === 'rudra' ? 'Rudra’s reading is in the data now' : 'TSV’s reading is in the data now';
+  return `<div class="hd"><span class="tag">pada</span><span class="tag ${ec}">${et}</span><span>${esc(now)}</span></div>
+   <div><div class="k">Saṃhitā</div><div class="deva"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.word)}</span> <span class="ctx">${esc(it.after)}</span></div></div>
+   <div class="tiles">
+    <button type="button" class="tile tsv" data-id="${esc(it.id)}" data-v="tsv" aria-pressed="${v === 'tsv'}"><span class="who">TSV pada</span><span class="deva">${inked(it.tsv, it.rudra)}</span></button>
+    <button type="button" class="tile rud" data-id="${esc(it.id)}" data-v="rudra" aria-pressed="${v === 'rudra'}"><span class="who">Rudra pada</span><span class="deva">${inked(it.rudra, it.tsv)}</span></button>
+   </div>
+   <div class="row"><button type="button" data-id="${esc(it.id)}" data-v="edit" aria-pressed="${v === 'edit'}">Neither: let me write it</button><button type="button" data-id="${esc(it.id)}" data-v="unsure" aria-pressed="${v === 'unsure'}">Unsure</button>
+    <span class="note">Around it: ${esc(it.prev)} · <b>…</b> · ${esc(it.next)}</span></div>
+   ${v === 'edit' ? `<div class="ed"><div><label for="e-${esc(it.id)}">The right pada word</label><input id="e-${esc(it.id)}" data-id="${esc(it.id)}" data-f="value" value="${esc(d.value ?? it.rudra)}"></div></div>` : ''}
+   ${v ? noteBox(it, d) : ''}`;
+}
+
+function samCard(it, d) {
+  const v = d.verdict || '';
+  return `<div class="hd"><span class="tag sam">saṃhitā</span><span class="tag">${it.what === 'svara' ? 'svara' : 'letters'}</span></div>
+   <div><div class="k">Saṃhitā now</div><div class="deva"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.word)}</span> <span class="ctx">${esc(it.after)}</span></div></div>
+   <div><div class="k">Rebuilt from the pada (${esc(it.pada)})</div><div class="deva" style="color:var(--rud)">${esc(it.gen)}</div></div>
+   ${it.note ? `<p class="note" style="margin:0">${esc(it.note)}</p>` : ''}
+   <div class="row"><button type="button" data-id="${esc(it.id)}" data-v="fix-samhita" aria-pressed="${v === 'fix-samhita'}">Fix the saṃhitā</button><button type="button" data-id="${esc(it.id)}" data-v="samhita-right" aria-pressed="${v === 'samhita-right'}">Saṃhitā is right</button><button type="button" data-id="${esc(it.id)}" data-v="unsure" aria-pressed="${v === 'unsure'}">Unsure</button></div>
+   ${v === 'fix-samhita' ? `<div class="ed"><div><label for="g-${esc(it.id)}">Saṃhitā should read</label><input id="g-${esc(it.id)}" data-id="${esc(it.id)}" data-f="value" value="${esc(d.value ?? it.gold_new)}"></div></div>` : ''}
+   ${v ? noteBox(it, d) : ''}`;
+}
+
+const noteBox = (it, d) => `<div class="ed"><div><label for="n-${esc(it.id)}">Note (optional)</label><input class="plain" id="n-${esc(it.id)}" data-id="${esc(it.id)}" data-f="note" value="${esc(d.note || '')}"></div></div>`;
+
+function render() {
+  const shown = ITEMS.filter(i => {
+    const v = dec[i.id]?.verdict;
+    if (filt === 'open') return !v || sticky.has(i.id);
+    return !filt || i.kind === filt;
+  });
+  const done = ITEMS.filter(i => dec[i.id]?.verdict).length;
+  document.getElementById('tally').innerHTML = `<b>${done}</b> of ${ITEMS.length} decided · ${ITEMS.filter(i => i.kind === 'pada').length} pada, ${ITEMS.filter(i => i.kind === 'samhita').length} saṃhitā`;
+  let html = '', last = '';
+  for (const it of shown) {
+    if (it.ref !== last) { html += `<h2>TS ${esc(it.ref)}</h2>`; last = it.ref; }
+    const d = dec[it.id] || {};
+    html += `<article class="card" ${d.verdict ? 'data-v="' + esc(d.verdict) + '"' : ''}>${it.kind === 'pada' ? padaCard(it, d) : samCard(it, d)}</article>`;
+  }
+  document.getElementById('cards').innerHTML = html || `<p class="empty">${done === ITEMS.length && ITEMS.length ? 'All decided. Tell Claude “apply Rudram”.' : 'Nothing in this view.'}</p>`;
+}
+
+const queue = new Map(); let busy = false;
+async function flush() {
+  if (busy || !col) return; busy = true;
+  while (queue.size) {
+    const [id, val] = queue.entries().next().value; queue.delete(id);
+    saveEl.textContent = 'Saving…';
+    try { await col.doc(id).set(val); saveEl.textContent = 'All changes saved'; }
+    catch (e) { saveEl.textContent = e && e.code === 'permission_denied' ? 'You can view but not save' : 'Couldn’t save, try again'; }
+  }
+  busy = false;
+}
+function save(it, patch) {
+  const d = dec[it.id] = {...(dec[it.id] || {}), ...patch};
+  queue.set(it.id, {kind: it.kind, pid: it.pid, verdict: d.verdict || '', value: d.value ?? null, note: d.note || '',
+    applied: !!d.applied, updatedAt: Date.now()});
+  flush();
+}
+const find = id => ITEMS.find(i => i.id === id);
+
+document.getElementById('filt').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filt = b.dataset.f; sticky.clear();
+  for (const x of e.currentTarget.children) x.setAttribute('aria-pressed', x === b);
+  render();
+});
+document.getElementById('cards').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  const it = find(b.dataset.id), v = b.dataset.v;
+  sticky.add(it.id);
+  save(it, {verdict: dec[it.id]?.verdict === v ? '' : v});
+  render();
+});
+document.getElementById('cards').addEventListener('change', e => {
+  const t = e.target; if (!t.dataset.f) return;
+  save(find(t.dataset.id), {[t.dataset.f]: t.value});
+});
+
+(async () => {
+  try { ITEMS = (await (await fetch('items.json')).json()).items; render(); }
+  catch (e) { document.getElementById('cards').innerHTML = '<p class="empty">Couldn’t load the items.</p>'; return; }
+  const timer = setTimeout(() => { if (!col) { saveEl.textContent = 'Not connected'; document.getElementById('off').hidden = false; } }, 10000);
+  const db = window.claude ? await window.claude.use('db') : null;
+  if (!db) { clearTimeout(timer); saveEl.textContent = 'Not connected'; document.getElementById('off').hidden = false; return; }
+  col = db.collection('decisions');
+  col.onSnapshot(snap => {
+    clearTimeout(timer);
+    for (const d of snap.docs) { const v = d.data(); if (v) dec[d.id] = v; }
+    if (!snap.metadata.hasPendingWrites) saveEl.textContent = snap.empty ? 'Decisions save as you tap' : 'All changes saved';
+    if (!document.activeElement || document.activeElement.tagName !== 'INPUT') render();
+  }, () => { clearTimeout(timer); saveEl.textContent = 'Couldn’t load saved decisions'; });
+})();
+}
+</script>
+</body></html>
