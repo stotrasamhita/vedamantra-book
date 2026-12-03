@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pada–Saṃhitā Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600&display=swap">
+<style>
+/* VOICE  a scholar's collation sheet: quiet, exact, fast to work through
+   IDEA   the critical apparatus: each lemma set against its witness, a verdict in the margin
+   PICTURE the two readings stacked large in Devanagari, the differing word ringed
+   COLOUR white sheet, ink; indigo = saṃhitā (gold), ochre = pada; green verdict
+   TYPE   Tiro Devanagari Sanskrit for text (Vedic marks), IBM Plex Sans for the apparatus
+   LAYOUT sticky prashna strip + tally; one column of lemma cards; verdicts on each card */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#14161c);--sheet:light-dark(#f5f6f8,#1b1e26);--ink:light-dark(#17181c,#e8e9ee);
+ --mute:light-dark(#5e6372,#9aa0b0);--line:light-dark(#dcdfe6,#2d313c);
+ --gold:light-dark(#283593,#9fa8ff);--gold-bg:light-dark(#eceefb,#20243d);
+ --pada:light-dark(#9a4d06,#f0a75a);--pada-bg:light-dark(#fbf0e4,#33261a);
+ --ok:light-dark(#1d7a44,#6fd49a);--ok-bg:light-dark(#e3f4ea,#173326);--warn:light-dark(#a8322d,#f08a84);
+ --deva:"Tiro Devanagari Sanskrit","Noto Serif Devanagari",serif;--ui:"IBM Plex Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:24px max(4vw,14px) 80px}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0;max-width:70ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:18px calc(-1*max(4vw,14px)) 0;padding:10px max(4vw,14px)}
+.prs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.pr{flex:none;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;padding:6px 10px;font:500 14px var(--ui);cursor:pointer;min-height:44px;display:grid;line-height:1.15;text-align:left}
+.pr small{font-weight:400;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.pr[aria-current=true]{border-color:var(--gold);background:var(--gold-bg);color:var(--gold)}
+.pr.done small{color:var(--ok)}
+.row2{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:6px;font-size:14px}
+.tally b{font-variant-numeric:tabular-nums}
+.save{margin-left:auto;color:var(--mute);font-size:13px}
+select,input,textarea,button{font:inherit}
+select{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:6px;padding:6px 8px;min-height:36px;font-size:14px}
+.cards{display:grid;gap:14px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:14px 16px;display:grid;gap:10px}
+.card[data-v]{background:var(--sheet)}
+.card.applied{opacity:.55}
+.hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.pid{font-weight:600;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mute)}
+.tag.letters{color:var(--warn);border-color:currentColor}
+.note{font-size:13px;color:var(--mute)}
+.wit{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;align-items:baseline}
+.wit .k{font-size:12px;color:var(--mute);text-align:right;line-height:1.3}
+.deva{font-family:var(--deva);font-size:21px;line-height:1.9;overflow-wrap:anywhere}
+.ctx{color:var(--mute)}
+.lem{padding:1px 6px;border-radius:5px}
+.g .lem{background:var(--gold-bg);color:var(--gold)}
+.p .lem,.pd{background:var(--pada-bg);color:var(--pada)}
+.pd{padding:1px 6px;border-radius:5px}
+.vs{display:flex;flex-wrap:wrap;gap:6px}
+.vs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:6px 11px;min-height:40px;cursor:pointer;font-size:14px}
+.vs button:hover{border-color:var(--gold)}
+.vs button[aria-pressed=true]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.vs .sug{border-style:dashed;border-color:var(--pada);color:var(--pada)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.edits{display:grid;gap:8px}
+.edits label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.edits input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 9px;font-family:var(--deva);font-size:19px;line-height:1.7}
+.edits input.note-in{font-family:var(--ui);font-size:15px}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.off{background:var(--pada-bg);color:var(--pada);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:12px}
+@media(max-width:600px){.wit{grid-template-columns:minmax(0,1fr)}.wit .k{text-align:left}h1{font-size:28px}.deva{font-size:19px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:background .2s}}
+</style></head><body>
+<div class="wrap">
+  <h1>Pada ↔ saṃhitā review</h1>
+  <p class="lead">Each card is a place where the saṃhitā generated from the pada differs from the gold text, in the letters or in the svaras. Choose which side is right; edit the correction if needed. Decisions save as you click. When a batch is done, tell Claude to apply them.</p>
+  <div class="bar">
+    <nav class="prs" id="prs" aria-label="Prashnas"></nav>
+    <div class="row2">
+      <label>Show <select id="fkind"><option value="">all kinds</option><option value="letters">letters</option><option value="svara">svaras</option></select></label>
+      <label><select id="fstat"><option value="open">undecided</option><option value="">all</option><option value="decided">decided</option></select></label>
+      <span class="tally" id="tally"></span>
+      <span class="save" id="save">Loading…</span>
+    </div>
+  </div>
+  <div id="off" class="off" hidden>Decisions can't be saved in this view (signed out, or storage unavailable). You can still read the items.</div>
+  <div class="cards" id="cards"><p class="empty">Loading items…</p></div>
+</div>
+<script>
+{
+const VERDICTS = [
+  ['fix-pada', 'Gold right · fix pada'],
+  ['fix-gold', 'Pada right · fix gold'],
+  ['fix-both', 'Fix both'],
+  ['no-change', 'No change (rule / convention)'],
+  ['unsure', 'Unsure'],
+];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ITEMS = [], NPAN = {}, byPr = new Map();
+const dec = {};
+const sticky = new Set();   // decided in this view: stay visible until the view changes            // id -> {verdict, pada_new, gold_new, note, applied}
+let col = null;
+const saveEl = document.getElementById('save');
+const prOf = pid => pid.split('.').slice(0, 2).join('.');
+const cur = () => { const h = location.hash.replace('#p', '').replace('-', '.'); return byPr.has(h) ? h : [...byPr.keys()][0]; };
+
+function prButtons() {
+  const c = cur();
+  document.getElementById('prs').innerHTML = [...byPr.keys()].map(p => {
+    const its = byPr.get(p), open = its.filter(i => !dec[i.id]?.verdict).length;
+    return `<button class="pr${open ? '' : ' done'}" data-p="${esc(p)}" aria-current="${p === c}">${esc(p)}<small>${open ? open + ' open' : 'done'}</small></button>`;
+  }).join('');
+}
+
+function card(it) {
+  const d = dec[it.id] || {};
+  const v = d.verdict || '';
+  const pn = d.pada_new ?? it.pada_new, gn = d.gold_new ?? it.gold_new;
+  const sug = it.pada_new !== it.pada_old;
+  const showP = v === 'fix-pada' || v === 'fix-both', showG = v === 'fix-gold' || v === 'fix-both';
+  return `<article class="card${d.applied ? ' applied' : ''}" id="c-${esc(it.id)}" ${v ? 'data-v="' + esc(v) + '"' : ''}>
+  <div class="hd"><span class="pid">TS ${esc(it.pid)}</span><span class="tag ${esc(it.kind)}">${it.kind === 'svara' ? 'svara' : 'letters'}</span>
+   ${it.note ? `<span class="note">${esc(it.note)}</span>` : ''}${d.applied ? '<span class="tag">applied</span>' : ''}</div>
+  <div class="wit">
+   <span class="k">Gold saṃhitā</span><div class="deva g"><span class="ctx">${esc(it.before)}</span> <span class="lem">${esc(it.gold) || '∅'}</span> <span class="ctx">${esc(it.after)}</span></div>
+   <span class="k">From the pada</span><div class="deva p"><span class="lem">${esc(it.gen) || '∅'}</span></div>
+   <span class="k">Pada tokens</span><div class="deva"><span class="pd">${esc(it.pada) || '∅'}</span></div>
+  </div>
+  <div class="vs">${VERDICTS.map(([k, l]) => `<button type="button" data-id="${esc(it.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}
+   ${sug && !v ? `<button type="button" class="sug" data-id="${esc(it.id)}" data-v="fix-pada" title="Gold right; pada becomes ${esc(it.pada_new)}">Take suggestion: ${esc(it.pada_new)}</button>` : ''}</div>
+  <div class="edits">
+   ${showP ? `<div><label for="pn-${esc(it.id)}">Pada correction (tokens separated by ।)</label><input id="pn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="pada_new" value="${esc(pn)}"></div>` : ''}
+   ${showG ? `<div><label for="gn-${esc(it.id)}">Gold correction</label><input id="gn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="gold_new" value="${esc(gn)}"></div>` : ''}
+   ${v ? `<div><label for="nt-${esc(it.id)}">Note (optional)</label><input class="note-in" id="nt-${esc(it.id)}" data-id="${esc(it.id)}" data-f="note" value="${esc(d.note || '')}"></div>` : ''}
+  </div></article>`;
+}
+
+function render() {
+  const p = cur(), fk = document.getElementById('fkind').value, fs = document.getElementById('fstat').value;
+  prButtons();
+  const its = (byPr.get(p) || []).filter(i => (!fk || i.kind === fk) &&
+    (!fs || (fs === 'open' ? (!dec[i.id]?.verdict || sticky.has(i.id)) : !!dec[i.id]?.verdict)));
+  const all = byPr.get(p) || [], done = all.filter(i => dec[i.id]?.verdict).length;
+  const lt = all.filter(i => i.kind === 'letters').length;
+  document.getElementById('tally').innerHTML = `Prashna ${esc(p)}: <b>${done}</b>/${all.length} decided · ${lt} letters, ${all.length - lt} svaras · ${NPAN[p] || '?'} panchāśats`;
+  document.getElementById('cards').innerHTML = its.length ? its.map(card).join('')
+    : `<p class="empty">${all.length ? 'Nothing left in this view. Pick the next prashna above.' : 'No disagreements in this prashna.'}</p>`;
+}
+
+const queue = new Map(); let busy = false;
+async function flush() {
+  if (busy || !col) return; busy = true;
+  while (queue.size) {
+    const [id, val] = queue.entries().next().value; queue.delete(id);
+    saveEl.textContent = 'Saving…';
+    try { await col.doc(id).set(val); saveEl.textContent = 'All changes saved'; }
+    catch (e) { saveEl.textContent = e && e.code === 'permission_denied' ? 'You can view but not save' : 'Couldn’t save — try again'; }
+  }
+  busy = false;
+}
+function save(it, patch) {
+  const d = dec[it.id] = {...(dec[it.id] || {}), ...patch};
+  queue.set(it.id, {pid: it.pid, kind: it.kind, verdict: d.verdict || '', pada_old: it.pada_old, gold_old: it.gold_old,
+    pada_new: d.pada_new ?? it.pada_new, gold_new: d.gold_new ?? it.gold_new, note: d.note || '',
+    applied: !!d.applied, updatedAt: Date.now()});
+  flush();
+}
+const find = id => ITEMS.find(i => i.id === id);
+
+document.getElementById('prs').addEventListener('click', e => {
+  const b = e.target.closest('.pr'); if (!b) return;
+  location.hash = 'p' + b.dataset.p.replace('.', '-');
+});
+addEventListener('hashchange', () => { sticky.clear(); render(); scrollTo(0, 0); });
+document.getElementById('fkind').onchange = () => { sticky.clear(); render(); };
+document.getElementById('fstat').onchange = () => { sticky.clear(); render(); };
+document.getElementById('cards').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  const it = find(b.dataset.id), v = b.dataset.v;
+  const same = dec[it.id]?.verdict === v && !b.classList.contains('sug');
+  sticky.add(it.id);
+  save(it, {verdict: same ? '' : v});
+  render();
+});
+document.getElementById('cards').addEventListener('change', e => {
+  const t = e.target; if (!t.dataset.f) return;
+  save(find(t.dataset.id), {[t.dataset.f]: t.value});
+});
+
+(async () => {
+  try {
+    const r = await fetch('items.json'); const data = await r.json();
+    ITEMS = data.items; NPAN = data.panchashats;
+    for (const p of Object.keys(NPAN)) byPr.set(p, []);
+    for (const it of ITEMS) byPr.get(prOf(it.pid))?.push(it);
+    render();
+  } catch (e) { document.getElementById('cards').innerHTML = '<p class="empty">Couldn’t load the items.</p>'; return; }
+  const timer = setTimeout(() => { if (!col) { saveEl.textContent = 'Not connected'; document.getElementById('off').hidden = false; } }, 10000);
+  const db = window.claude ? await window.claude.use('db') : null;
+  if (!db) { clearTimeout(timer); saveEl.textContent = 'Not connected'; document.getElementById('off').hidden = false; return; }
+  col = db.collection('decisions');
+  col.onSnapshot(snap => {
+    clearTimeout(timer);
+    for (const d of snap.docs) { const v = d.data(); if (v) dec[d.id] = v; }
+    if (!snap.metadata.hasPendingWrites) { saveEl.textContent = snap.empty ? 'Decisions save as you click' : 'All changes saved'; }
+    if (!document.activeElement || document.activeElement.tagName !== 'INPUT') render();
+  }, () => { clearTimeout(timer); saveEl.textContent = 'Couldn’t load saved decisions'; });
+})();
+}
+</script>
+</body></html>

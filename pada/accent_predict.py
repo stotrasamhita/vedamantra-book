@@ -113,7 +113,39 @@ def norm_mark(m):
     return '^' if '^' in m else '_' if '_' in m else ''
 
 
-def main(nshow=40, reset_danda=False):
+def analyse_anuvaka(pids, pada, gold, reset_danda=True):
+    """Predicted marks for an anuvaka. Returns dict(pv, gv, gslp, bounds, pred, why, src, marks)."""
+    pv, parts, off = [], [], 0
+    wn0 = 0
+    for q in pids:
+        words = OrderedDict()
+        for x in pada_vowels(pada[q]):
+            words.setdefault(x[2], (x[3], []))[1].append(x)
+        for wn, (wslp, vs) in words.items():
+            vm = AC.vowels_marks(wslp)
+            for x, v in zip(vs, vm):
+                pv.append((x[0], x[1], wn0 + wn, x[3], x[4], off + v[2], x[5], q))
+            parts.append(wslp)
+            off += len(wslp) + 1
+        wn0 += len(words)
+    pslp = ' '.join(parts)
+    texts = [gold[q]['text'] for q in pids]
+    gv, gslp = gold_stream(texts)
+    bounds, off = [], 0
+    for q, t in zip(pids, texts):
+        off += len(to_slp(t).replace('(१)', '')) + 1
+        bounds.append(off)
+    pred, why, src = predict(pv, gv, pslp, gslp)
+    filled = [p if p is not None else g[1] for p, g in zip(pred, gv)]
+    reset = set()
+    if reset_danda:
+        for m in re.finditer('।|॥', gslp):
+            reset.add(sum(1 for v in gv if v[2] < m.start()))
+    marks = AC.encode([{'s': 'A'}.get(x, x) for x in filled], reset)
+    return dict(pv=pv, gv=gv, gslp=gslp, bounds=bounds, pred=pred, why=why, src=src, marks=marks)
+
+
+def main(nshow=40, reset_danda=True):
     pada, _, _ = T.load_pada()
     gold = T.load_gold()
     upto = os.environ.get('UPTO')
@@ -129,30 +161,9 @@ def main(nshow=40, reset_danda=False):
     npid = 0
     for pids in anus.values():
         npid += len(pids)
-        pv, parts, off = [], [], 0
-        wn0 = 0
-        for q in pids:
-            for x in pada_vowels(pada[q]):
-                pass
-            words = OrderedDict()
-            for x in pada_vowels(pada[q]):
-                words.setdefault(x[2], (x[3], []))[1].append(x)
-            for wn, (wslp, vs) in words.items():
-                vm = AC.vowels_marks(wslp)
-                for x, v in zip(vs, vm):
-                    pv.append((x[0], x[1], wn0 + wn, x[3], x[4], off + v[2]))
-                parts.append(wslp)
-                off += len(wslp) + 1
-            wn0 += len(words)
-        pslp = ' '.join(parts)
-        texts = [gold[q]['text'] for q in pids]
-        gv, gslp = gold_stream(texts)
-        # panchashat of each gold vowel
-        bounds, off = [], 0
-        for q, t in zip(pids, texts):
-            off += len(to_slp(t).replace('(१)', '')) + 1
-            bounds.append(off)
-        pred, why, src = predict(pv, gv, pslp, gslp)
+        R = analyse_anuvaka(pids, pada, gold, reset_danda)
+        pv, gv, gslp, bounds = R['pv'], R['gv'], R['gslp'], R['bounds']
+        pred, why, src, marks = R['pred'], R['why'], R['src'], R['marks']
 
         def pv_word(k):
             i = src[k]
@@ -161,12 +172,6 @@ def main(nshow=40, reset_danda=False):
             w = pv[i]
             vi = sum(1 for x in pv[:i] if x[2] == w[2])
             return f'{to_dev(w[3])}#{vi + 1}:{w[1]}'
-        filled = [p if p is not None else g[1] for p, g in zip(pred, gv)]
-        reset = set()
-        if reset_danda:
-            for m in re.finditer('।|॥', gslp):
-                reset.add(sum(1 for v in gv if v[2] < m.start()))
-        marks = AC.encode([{'s': 'A'}.get(x, x) for x in filled], reset)
         for k, (g, m) in enumerate(zip(gv, marks)):
             if pred[k] is None:
                 continue

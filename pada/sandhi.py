@@ -303,7 +303,7 @@ def alternatives(L, R, prim, lastw, vb=False):
     return alts
 
 
-def generate(items, choices=None, log=None, start=0):
+def generate(items, choices=None, log=None, start=0, srcmap=None):
     """items: sequence of ('w', slp, pragrhya, kind[, altword]) | ('pause',) | ('boundary', pid).
     choices: {choice_index: alt_index}. log: list to receive choice-point metadata.
     Returns ({pid: text}, rules). Text of a panchashat whose last word is fused with the
@@ -317,8 +317,12 @@ def generate(items, choices=None, log=None, start=0):
     cidx = 0
     vb = False
 
-    def emit(s):
+    src = []          # item indices merged into cur
+
+    def emit(s, from_items=None):
         segs.setdefault(pid, []).append(s)
+        if srcmap is not None:
+            srcmap.setdefault(pid, []).append((s, list(from_items if from_items is not None else src)))
 
     for ii, it in enumerate(items, start):
         if it[0] == 'boundary':
@@ -333,7 +337,7 @@ def generate(items, choices=None, log=None, start=0):
         if it[0] == 'pause':
             if cur:
                 emit(cur)
-                emit('।')
+                emit('।', [])
             cur = ''
             continue
         w, prag = it[1], it[2]
@@ -353,6 +357,7 @@ def generate(items, choices=None, log=None, start=0):
             if pending:
                 pid, pending = pending, None
             cur, cur_prag, lastw, last_upa = w, prag, w, kind == 'upasarga'
+            src = [ii]
             continue
         if (cur.endswith('nn') and cur[-3:-2] in SHORT) or cur.endswith('NN'):
             cur = cur[:-1]                   # pada/pause form न्न् -> न् before a following word
@@ -376,18 +381,23 @@ def generate(items, choices=None, log=None, start=0):
             if r == '' and sep == '':
                 pid, pending = pending, None     # merged word goes to the next panchashat
                 cur, cur_prag, lastw, last_upa = l, prag, w, kind == 'upasarga'
+                src.append(ii)
                 continue
-            emit(l + ('-' if sep == '' else ''))
+            emit(l + ('-' if sep == '' else ''), src + ([ii] if sep == '' else []))
             pid, pending = pending, None
             cur, cur_prag, lastw, last_upa = r, prag, w, kind == 'upasarga'
+            src = [ii]
             continue
         if r == '' and sep == '':
             cur = l
+            src.append(ii)
         elif sep == '':
             cur = l + ('+' if r[:1] in 'fF' and l[-1:] in CONS else '') + r
+            src.append(ii)
         else:
             emit(l)
             cur = r
+            src = [ii]
         cur_prag, lastw, last_upa = prag, w, kind == 'upasarga'
     if cur:
         emit(cur)

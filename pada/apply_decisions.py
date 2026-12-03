@@ -1,0 +1,89 @@
+"""Apply review decisions (exported from the review page's db) to the sources.
+
+Usage: apply_decisions.py DECISIONS.jsonl
+  each line: {"id": ..., "data": {pid, verdict, pada_old, pada_new, gold_old, gold_new, note, applied}}
+fix-pada / fix-both  -> rows appended to kandas-pada/corrections.tsv (old/new on the normalised pada)
+fix-gold / fix-both  -> in-place edit of the panchashat block in kandas/TaittiriyaSamhita-K-P.tex
+Prints the ids applied (to be marked applied in the db) and anything that needs a hand edit.
+"""
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+import tsdata as T
+
+
+def pada_edits(text, old, new):
+    """Minimal unique (old, new) substring pairs turning token list old into new within text."""
+    ot, nt = old.split(' । '), new.split(' । ')
+    if len(ot) != len(nt):
+        o, n = old, new
+        return [(o, n)] if text.count(o) == 1 else None
+    out = []
+    for k, (o, n) in enumerate(zip(ot, nt)):
+        if o == n:
+            continue
+        cands = [(f' {o} ', f' {n} ')]
+        if k > 0:
+            cands.append((f'{ot[k-1]} । {o} ', f'{ot[k-1]} । {n} '))
+        if k + 1 < len(ot):
+            cands.append((f' {o} । {ot[k+1]}', f' {n} । {ot[k+1]}'))
+        if 0 < k < len(ot) - 1:
+            cands.append((f'{ot[k-1]} । {o} । {ot[k+1]}', f'{ot[k-1]} । {n} । {ot[k+1]}'))
+        hit = next(((a, b) for a, b in cands if text.count(a) == 1), None)
+        if not hit:
+            return None
+        out.append(hit)
+        text = text.replace(hit[0], hit[1], 1)
+    return out
+
+
+def gold_edit(pid, old, new):
+    k, p = pid.split('.')[:2]
+    fn = os.path.join(T.KANDAS, f'TaittiriyaSamhita-{k}-{p}.tex')
+    src = open(fn, encoding='utf-8').read()
+    m = re.search(r'^%' + re.escape(pid) + r'\s*$', src, re.M)
+    if not m:
+        return f'no block %{pid} in {os.path.basename(fn)}'
+    nxt = re.compile(r'^%\d+\.\d+\.\d+\.\d+\s*$', re.M).search(src, m.end())
+    end = nxt.start() if nxt else len(src)
+    block = src[m.end():end]
+    if block.count(old) != 1:
+        return f'"{old}" occurs {block.count(old)}× in the block'
+    src = src[:m.end()] + block.replace(old, new, 1) + src[end:]
+    open(fn, 'w', encoding='utf-8').write(src)
+    return None
+
+
+def main(path):
+    pada, _, _ = T.load_pada()
+    decs = [json.loads(l) for l in open(path, encoding='utf-8') if l.strip()]
+    applied, manual, rows = [], [], []
+    for d in decs:
+        v = d['data']
+        if v.get('applied') or v.get('verdict') not in ('fix-pada', 'fix-gold', 'fix-both', 'no-change'):
+            continue
+        pid, ok = v['pid'], True
+        if v['verdict'] in ('fix-pada', 'fix-both') and v['pada_new'] != v['pada_old']:
+            ed = pada_edits(pada[pid]['text'], v['pada_old'], v['pada_new'])
+            if ed is None:
+                manual.append((d['id'], 'pada', v['pada_old'], v['pada_new']))
+                ok = False
+            else:
+                reason = 'review' + (': ' + v['note'] if v.get('note') else '')
+                rows += [(pid, a, b, reason) for a, b in ed]
+        if v['verdict'] in ('fix-gold', 'fix-both') and v['gold_new'] != v['gold_old']:
+            err = gold_edit(pid, v['gold_old'], v['gold_new'])
+            if err:
+                manual.append((d['id'], 'gold', v['gold_old'], v['gold_new'] + '  [' + err + ']'))
+                ok = False
+        if ok:
+            applied.append(d['id'])
+    if rows:
+        with open(T.CORRECTIONS_TSV, 'a', encoding='utf-8') as fh:
+            for r in rows:
+                fh.write('\t'.join(r) + '\n')
+    print(json.dumps({'applied': applied, 'pada_rows': len(rows), 'manual': manual},
+                     ensure_ascii=False, indent=1))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

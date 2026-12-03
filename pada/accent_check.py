@@ -45,7 +45,7 @@ def pada_vowels(rec):
                 else:
                     acc[-1] = 'A' if 'U' in acc[:-1] else 'U'
             for (vw, mk, _, _), a in zip(vm, acc):
-                out.append((vw, UNDER[a], wn, slp, mk))
+                out.append((vw, UNDER[a], wn, slp, mk, t))
             wn += 1
     return out
 

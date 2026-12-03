@@ -42,7 +42,7 @@ def items_of(rec):
             prag = kind == 'pragrhya' or p.get('pragrhya', False)
             if prag and w.endswith('o') and w not in PRAGRHYA_O:
                 prag = False      # vocative -o: pragrhya only before iti in the pada (P. 1.1.16)
-            out.append(('w', w, prag, kind, alt))
+            out.append(('w', w, prag, kind, alt, t))
     return out
 
 
@@ -131,7 +131,7 @@ class Aligned:
         return dist(a[a0:a1], gw) - dist(c[c0:c1], gw)
 
 
-def optimise(items, goldn, level=1):
+def optimise(items, goldn, level=1, return_choices=False):
     """Greedy choice-point selection against gold. Returns (gen, rules, chosen, log)."""
     log = []
     choices = {}
@@ -181,6 +181,8 @@ def optimise(items, goldn, level=1):
         else:
             choices.pop(e['c'], None)
     gen, rules = S.generate(items, choices)
+    if return_choices:
+        return gen, rules, chosen, log, choices
     return gen, rules, chosen, log
 
 
