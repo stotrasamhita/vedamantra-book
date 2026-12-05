@@ -66,7 +66,11 @@ def predict(pv, gv, pslp, gslp):
             dv, da = pv[PI[-1]][0], P[-1]
             i = PI[-1]
             word_initial = i > 0 and pv[i - 1][2] != pv[i][2]
-            if dv in YAN_V or not word_initial:
+            nxt = pv[i + 1] if i + 1 < len(pv) and pv[i + 1][2] != pv[i][2] else None
+            # a word-final अ/आ before a word beginning with आ is absorbed into that आ (ऽऽ):
+            # ति॒ न आर्ति॑म् -> ति॒ नाऽऽर्ति॒म्; before a short अ it is the अ that is elided (ऽ)
+            fwd = dv in 'aA' and nxt is not None and nxt[0] == 'A'
+            if dv in YAN_V or not word_initial or fwd:
                 carry = (dv, da)         # merges into the following vowel
                 continue
             jp = max((j for j in range(len(gv)) if gv[j][2] < gl[j1][1] if j1 < len(gl)), default=None) \

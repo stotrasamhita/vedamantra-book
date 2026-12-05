@@ -94,7 +94,9 @@ def main():
         if it['sig_n'] >= 3:
             tri = 'rule'
             why.append(f'the same change occurs {it["sig_n"]}× — probably a rule or convention to find')
-        elif slip or (cn >= 2 and cg <= 1 and it['gold'].strip() and it['gen'].strip()):
+        elif (slip and cn > cg) or (cn >= 2 and cg <= 1 and it['gold'].strip() and it['gen'].strip()):
+            # a mark one syllable off is as often the rebuild's mistake (a sandhi it reads
+            # wrongly) as a slip in the saṃhitā: it counts only when the corpus backs the rebuild
             tri = 'samhita'
             if slip:
                 why.append('a mark sits one syllable off from where the pada puts it')
