@@ -145,10 +145,13 @@ function knockOn(it) {
   return it.kind === 'svara' && prev && prev.kind === 'svara' && prev.pid === it.pid &&
     (prev.after || '').split(' ')[0] === it.gold;
 }
+// "Fix the saṃhitā" starts from the rebuilt word (one click); "Fix both" starts from the saṃhitā as it
+// stands, so a pada fix never drags the rebuilt svaras into the saṃhitā
+function goldDefault(it, v) { return v === 'fix-both' ? it.gold_old : (it.gold_sug || it.gold_new); }
 function card(it) {
   const d = dec[it.id] || {};
   const v = d.verdict || '';
-  const pn = d.pada_new ?? it.pada_new, gn = d.gold_new ?? (it.gold_sug || it.gold_new);
+  const pn = d.pada_new ?? it.pada_new, gn = d.gold_new ?? goldDefault(it, v);
   const sug = it.pada_new !== it.pada_old;
   const showP = v === 'fix-pada' || v === 'fix-both', showG = v === 'fix-gold' || v === 'fix-both';
   return `<article class="card${d.applied ? ' applied' : ''}" id="c-${esc(it.id)}" ${v ? 'data-v="' + esc(v) + '"' : ''}>
@@ -164,7 +167,7 @@ function card(it) {
    ${sug && !v ? `<button type="button" class="sug" data-id="${esc(it.id)}" data-v="fix-pada" title="Saṃhitā right; pada becomes ${esc(it.pada_new)}">Fix the pada to ${esc(it.pada_new)}</button>` : ''}</div>
   <div class="edits">
    ${showP ? `<div><label for="pn-${esc(it.id)}">Corrected pada word(s), separated by ।</label><div class="inrow"><input id="pn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="pada_new" value="${esc(pn)}"><button type="button" class="savebtn" data-save="pn-${esc(it.id)}">Save</button></div></div>` : ''}
-   ${showG ? `<div><label for="gn-${esc(it.id)}">Corrected saṃhitā word (from the pada; edit if needed)</label><div class="inrow"><input id="gn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="gold_new" value="${esc(gn)}"><button type="button" class="savebtn" data-save="gn-${esc(it.id)}">Save</button></div></div>` : ''}
+   ${showG ? `<div><label for="gn-${esc(it.id)}">Corrected saṃhitā word (${v === 'fix-both' ? 'the saṃhitā as it stands' : 'rebuilt from the pada'}; edit, then Save)</label><div class="inrow"><input id="gn-${esc(it.id)}" data-id="${esc(it.id)}" data-f="gold_new" value="${esc(gn)}"><button type="button" class="savebtn" data-save="gn-${esc(it.id)}">Save</button></div></div>` : ''}
    ${v ? `<div><label for="nt-${esc(it.id)}">Note (optional)</label><input class="note-in" id="nt-${esc(it.id)}" data-id="${esc(it.id)}" data-f="note" value="${esc(d.note || '')}"></div>` : ''}
   </div></article>`;
 }
@@ -197,7 +200,7 @@ async function flush() {
 function save(it, patch) {
   const d = dec[it.id] = {...(dec[it.id] || {}), ...patch};
   queue.set(it.id, {pid: it.pid, kind: it.kind, verdict: d.verdict || '', pada_old: it.pada_old, gold_old: it.gold_old,
-    pada_new: d.pada_new ?? it.pada_new, gold_new: d.gold_new ?? (it.gold_sug || it.gold_new), note: d.note || '',
+    pada_new: d.pada_new ?? it.pada_new, gold_new: d.gold_new ?? goldDefault(it, d.verdict), note: d.note || '',
     applied: !!d.applied, updatedAt: Date.now()});
   flush();
 }
@@ -219,7 +222,11 @@ document.getElementById('cards').addEventListener('click', e => {
   const it = find(b.dataset.id), v = b.dataset.v;
   const same = dec[it.id]?.verdict === v && !b.classList.contains('sug');
   sticky.add(it.id);
-  save(it, {verdict: same ? '' : v});
+  const nv = same ? '' : v, prev = dec[it.id] || {};
+  // switching verdict resets an untouched saṃhitā box to that verdict's starting word
+  const patch = {verdict: nv};
+  if (prev.gold_new === undefined || prev.gold_new === goldDefault(it, prev.verdict)) patch.gold_new = goldDefault(it, nv);
+  save(it, patch);
   render();
 });
 document.getElementById('cards').addEventListener('click', e => {
