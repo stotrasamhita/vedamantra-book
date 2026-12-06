@@ -10,9 +10,9 @@ from collections import OrderedDict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # TS-ordered, one line per panchashat: TS | pada | SequenceNo | SequenceNo (Arsheya) | kanda | vishaya | date
-# (derived from the original pada-pAtha.tsv, which is kept locally but not tracked)
+# (derived from the original pada-pAtha.tsv, which is kept locally but not tracked).
+# This file is the pada text: every agreed fix is made in it directly (edit_pada); git keeps the history.
 PADA_TSV = os.path.join(ROOT, 'kandas-pada', 'TaittiriyaSamhita-pada.tsv')
-CORRECTIONS_TSV = os.path.join(ROOT, 'kandas-pada', 'corrections.tsv')
 KANDAS = os.path.join(ROOT, 'kandas')
 
 UDATTA = '\u0951'      # ॑  (svarita mark in Taittiriya notation)
@@ -97,23 +97,29 @@ def parse_pada_row(text):
     return vakyas, serial
 
 
-def load_corrections():
-    """corrections.tsv: id <TAB> old <TAB> new <TAB> reason. Applied to normalised text."""
-    out = {}
-    if not os.path.exists(CORRECTIONS_TSV):
-        return out
-    for line in open(CORRECTIONS_TSV, encoding='utf-8'):
-        if not line.strip() or line.startswith('#'):
+def edit_pada(pid, old, new):
+    """Replace old by new in the pada text of panchāśat pid, in the TSV itself (every row of pid;
+    old must occur exactly once in it). Returns None, or a message saying why nothing was changed."""
+    src = open(PADA_TSV, 'rb').read().decode('utf-8')
+    rows, hit = src.split('\n'), 0
+    for i, line in enumerate(rows):
+        c = line.split('\t')
+        if i == 0 or len(c) < 2 or c[0] != pid:
             continue
-        cols = line.rstrip('\n').split('\t')
-        out.setdefault(cols[0], []).append((cols[1], cols[2], cols[3] if len(cols) > 3 else ''))
-    return out
+        if c[1].count(old) != 1:
+            return f'{pid}: "{old}" occurs {c[1].count(old)}x'
+        c[1] = c[1].replace(old, new)
+        rows[i], hit = '\t'.join(c), hit + 1
+    if not hit:
+        return f'{pid}: no such row'
+    open(PADA_TSV, 'wb').write('\n'.join(rows).encode('utf-8'))
+    return None
 
 
-def load_pada(apply_corrections=True):
-    """OrderedDict id -> record, in TS order. Duplicate rows are dropped (checked identical)."""
+def load_pada():
+    """OrderedDict id -> record, in TS order. Duplicate rows are dropped (checked identical).
+    The TSV is already normalised; anything normalize_pada would still change is an issue."""
     rows = open(PADA_TSV, encoding='utf-8').read().split('\n')[1:]
-    corr = load_corrections() if apply_corrections else {}
     recs, issues, fixlog = {}, [], {}
     for lineno, line in enumerate(rows, start=2):
         if not line.strip():
@@ -126,10 +132,8 @@ def load_pada(apply_corrections=True):
                 issues.append(('DUP-DIFFERENT', pid, lineno))
             continue
         text = normalize_pada(raw, fixlog)
-        for old, new, _ in corr.get(pid, []):
-            if text.count(old) != 1:
-                issues.append(('CORRECTION-NOT-UNIQUE', pid, old))
-            text = text.replace(old, new, 1)
+        if text != raw:
+            issues.append(('NOT-NORMALISED', pid, lineno))
         vakyas, serial = parse_pada_row(text)
         recs[pid] = OrderedDict(
             id=pid, line=lineno, arsheya=c[2], arsheya_kanda=c[3],

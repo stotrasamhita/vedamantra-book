@@ -1,7 +1,7 @@
 """Export the Rudram (TS 4.5) review: TSV pada vs Rudra pada-pāṭha, and saṃhitā suspects.
 
 Usage: rudra_review.py   -> kandas-pada/rudra-review/items.json
-Pada items: every word where the TSV pada (before the Rudra-based corrections) and the Rudra pada differ
+Pada items: every word where the TSV pada and the Rudra pada differ
 in content (display conventions removed with padastyle; the TSV's न्न् spelling ignored).  Each carries
 the saṃhitā words it produces and the evidence: the anuvāka is rebuilt with each reading and scored
 against the saṃhitā (letters and svara marks).
@@ -27,17 +27,8 @@ def hid(*parts):
 
 
 def load_pre_rudra():
-    """The TSV pada with every correction except the Rudra-based ones."""
-    orig = T.load_corrections
-
-    def no_rudra():
-        c = orig()
-        return {k: [x for x in v if not x[2].startswith('Rudra')] for k, v in c.items()}
-    T.load_corrections = no_rudra
-    try:
-        return T.load_pada()[0]
-    finally:
-        T.load_corrections = orig
+    """The TSV pada. (The Rudra-based fixes are now part of it: the review shows what still differs.)"""
+    return T.load_pada()[0]
 
 
 def build(src, pids, gold):

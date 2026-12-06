@@ -42,7 +42,8 @@ def main(k, p):
             pend = None
         out.append(line)
     dst = os.path.join(T.ROOT, 'kandas-pada', 'sample', f'pada-{k}-{p}.tex')
-    open(dst, 'w', encoding='utf-8').write('\n'.join(out))
+    # the conjunct break is \mbox{} in TeX, as in the saṃhitā sources
+    open(dst, 'w', encoding='utf-8').write('\n'.join(out).replace(P.ZWNJ, '\\mbox{}'))
     print(dst)
 
 

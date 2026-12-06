@@ -2,7 +2,7 @@
 
 Usage: apply_decisions.py DECISIONS.jsonl
   each line: {"id": ..., "data": {pid, verdict, pada_old, pada_new, gold_old, gold_new, note, applied}}
-fix-pada / fix-both  -> rows appended to kandas-pada/corrections.tsv (old/new on the normalised pada)
+fix-pada / fix-both  -> edits of the pada text in kandas-pada/TaittiriyaSamhita-pada.tsv (the only pada source)
 fix-gold / fix-both  -> edit of the panchashat block in kandas/TaittiriyaSamhita-Kandas.R0.tex,
                         then clean_text.py + splitPrashnas.sh regenerate the praśna files
 Prints the ids applied (to be marked applied in the db) and anything that needs a hand edit.
@@ -109,8 +109,13 @@ def main(path):
                 manual.append((d['id'], 'pada', v['pada_old'], v['pada_new']))
                 ok = False
             else:
-                reason = 'review' + (': ' + v['note'] if v.get('note') else '')
-                rows += [(pid, a, b, reason) for a, b in ed]
+                for a, b in ed:
+                    err = T.edit_pada(pid, a, b)
+                    if err:
+                        manual.append((d['id'], 'pada', a, b + '  [' + err + ']'))
+                        ok = False
+                    else:
+                        rows.append((pid, a, b))
         if v['verdict'] in ('fix-gold', 'fix-both') and v['gold_new'] != v['gold_old']:
             err = gold_edit(pid, v['gold_old'], v['gold_new'], CTX.get(d['id'], ''))
             if err:
@@ -120,11 +125,7 @@ def main(path):
             applied.append(d['id'])
     if any(d['data'].get('verdict') in ('fix-gold', 'fix-both') for d in decs):
         regenerate_gold()
-    if rows:
-        with open(T.CORRECTIONS_TSV, 'a', encoding='utf-8') as fh:
-            for r in rows:
-                fh.write('\t'.join(r) + '\n')
-    print(json.dumps({'applied': applied, 'pada_rows': len(rows), 'manual': manual},
+    print(json.dumps({'applied': applied, 'pada_edits': len(rows), 'manual': manual},
                      ensure_ascii=False, indent=1))
 
 

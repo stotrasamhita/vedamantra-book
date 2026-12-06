@@ -68,13 +68,12 @@ pada/
   rules.md          # human-readable rule catalogue (grows as we go)
 kandas-pada/
   TaittiriyaSamhita-pada.tsv  # source: TS order, verbatim pada text (from untracked pada-pAtha.tsv)
-  corrections.tsv       # id | old | new | reason | who  (all fixes are patches)
   pada-clean.json/tsv   # generated: original + corrections + normalization
   report/               # per-panchāśat diffs, error-category summaries
 ```
 
 Principles
-- **Original TSV is never edited.** All fixes go in `corrections.tsv` so every change is reviewable and reversible.
+- **Original TSV is never edited.** The tracked `TaittiriyaSamhita-pada.tsv` is the pada text and the only truth: agreed fixes are made in it directly (`tsdata.edit_pada`), and git keeps the history. (Until 2026-12-06 fixes were an overlay, `corrections.tsv`; they are now written into the TSV.)
 - Every sandhi/accent rule has an **id**; generator logs which rules fired, so we can count rule usage and find exceptions.
 - Comparison is done at three strictness levels: (a) letters only, (b) letters + avagraha/anusvāra forms, (c) full with accents. Get (a) to ~100% first, then (b), then (c).
 
@@ -110,7 +109,7 @@ Exit criterion: ≥ 98% of panchāśats match letter-for-letter; the rest are ca
 ### Phase 3 — Triage & cleanup loop (the bulk of the human work)
 For each non-matching panchāśat, `validate.py` emits a minimal diff at word granularity and a guessed category:
 - `RULE` — generator gap (fix code; affects many rows)
-- `PADA` — pada error (missing/extra/misspelt word, wrong accent) → proposed line for `corrections.tsv`
+- `PADA` — pada error (missing/extra/misspelt word, wrong accent) → proposed edit of the TSV
 - `SAMHITA` — gold looks wrong (pada + rule agree with other occurrences) → separate list for you to decide; we don't silently change the gold
 - `EXCEPTION` — genuine Vedic irregularity → recorded in an exceptions table with the reference
 
@@ -198,7 +197,7 @@ Next:
    consistent; the rest → `kandas-pada/exceptions.tsv` (word-pair keyed, reviewed).
 2. Word-level spelling variants in gold (`इन्द्धे` vs `रुन्धे`, `र्द्ध्य`, `ऋख्साम`) → variant table.
 3. Triage the remaining ~430 panchāśats with `show.py`: RULE / PADA / SAMHITA / EXCEPTION;
-   PADA fixes → `corrections.tsv`, SAMHITA → report only.
+   PADA fixes → the TSV, SAMHITA → report only.
 4. Then L1 (avagraha/anusvāra forms exact), L2 (spacing/daṇḍas), then Phase 2 accents.
 
 ### 2026-12-03 — Scope TS 1.1–5.7; new letter rules; Phase 2 (svaras) started
