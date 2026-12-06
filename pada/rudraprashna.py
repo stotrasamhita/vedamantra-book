@@ -16,6 +16,7 @@ ACC = '\u0951\u0952\u1cda'
 def norm_text(s):
     s = re.sub(r'\\centerline\{[^}]*\}', ' ', s)
     s = s.replace('\\-', '').replace('\\\\', ' ').replace('\u200c', '').replace('\u200d', '')
+    s = s.replace('\\mbox{}', '')               # a conjunct break, not a word break
     s = re.sub(r'\\[a-zA-Z]+\*?(\{[^}]*\})?', ' ', s)
     s = re.sub(r'%.*', ' ', s)
     s = re.sub(r'\(ऋक्\)|~?\([०-९]+\)|॥[०-९]+॥', ' ', s)
