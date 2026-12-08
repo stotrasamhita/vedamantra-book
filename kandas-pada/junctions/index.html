@@ -38,6 +38,7 @@ button{cursor:pointer}
 .count{color:var(--mute);font-size:15px;margin-left:auto}
 .grp{margin-top:26px}
 .grp h3{font-size:18px;margin:0 0 4px}
+.grpall{margin:0 0 12px}
 .grp p{margin:0 0 10px;color:var(--mute);max-width:75ch;font-size:15px}
 .slip{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--flag);border-radius:6px;background:var(--card);margin-bottom:8px}
 .slip.done{border-left-color:var(--ok)}
@@ -152,7 +153,9 @@ function render() {
   const html = GROUPS.map(([key, title, note]) => {
     const xs = sel.filter(it => it.g === key);
     if (!xs.length) return '';
-    return `<section class="grp"><h3>${esc(title)} <span class="count">${xs.length}</span></h3><p>${esc(note)}</p>` +
+    const und = xs.filter(it => !dec[it.id]?.verdict), fixable = und.filter(it => it.gold_sug).length;
+    const all = und.length ? `<div class="vs grpall">${fixable ? `<button type="button" data-all="fix-gold" data-g="${esc(key)}">Fix the saṃhitā for all ${fixable}</button>` : ''}<button type="button" data-all="no-change" data-g="${esc(key)}">Already correct for all ${und.length}</button></div>` : '';
+    return `<section class="grp"><h3>${esc(title)} <span class="count">${xs.length}</span></h3><p>${esc(note)}</p>${all}` +
       xs.map(slip).join('') + '</section>';
   }).join('');
   $('list').innerHTML = html || '<p class="empty">Nothing matches.</p>';
@@ -180,18 +183,43 @@ const find = id => items.find(i => i.id === id);
 // one click decides and moves on; the boxes open only when there is something to type
 const needsTyping = (it, v) => v === 'fix-pada' || v === 'fix-both' || (v === 'fix-gold' && !it.gold_sug);
 function setUndo(it, prev, label) {
-  undo = {it, prev};
+  undo = [{it, prev}];
   $('undo').hidden = false;
   $('undo').textContent = `Undo ${it.ref} ${label}`;
 }
 $('undo').addEventListener('click', () => {
   if (!undo) return;
-  const {it, prev} = undo; undo = null; $('undo').hidden = true;
-  dec[it.id] = {};
-  save(it, {...prev, verdict: prev.verdict || ''});
-  open.delete(it.id); sticky.delete(it.id);
+  for (const {it, prev} of undo) {
+    dec[it.id] = {};
+    save(it, {...prev, verdict: prev.verdict || ''});
+    open.delete(it.id); sticky.delete(it.id);
+  }
+  undo = null; $('undo').hidden = true;
   render();
 });
+// a whole group in one go: the undecided cards of the group as filtered now (praśna filter kept);
+// Fix the saṃhitā takes only the cards with a worked-out correction. Asks for a second click first.
+let armed = null, armTimer = null;
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-all]'); if (!b) return;
+  e.stopPropagation();
+  const key = b.dataset.g + '|' + b.dataset.all;
+  if (armed !== key) {
+    armed = key; clearTimeout(armTimer);
+    b.dataset.label = b.textContent; b.textContent = 'Click again to confirm';
+    armTimer = setTimeout(() => { armed = null; render(); }, 4000);
+    return;
+  }
+  armed = null; clearTimeout(armTimer);
+  const v = b.dataset.all, p = $('fp').value;
+  const xs = items.filter(it => it.g === b.dataset.g && (!p || it.pr === p) && !dec[it.id]?.verdict &&
+    (v !== 'fix-gold' || it.gold_sug));
+  undo = xs.map(it => ({it, prev: {...(dec[it.id] || {})}}));
+  for (const it of xs) save(it, {verdict: v, gold_new: gdef(it, v)});
+  $('undo').hidden = !xs.length;
+  $('undo').textContent = `Undo ${xs.length} × ${(VERDICTS.find(x => x[0] === v) || ['', v])[1]}`;
+  render();
+}, true);
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]');
   if (b) {
