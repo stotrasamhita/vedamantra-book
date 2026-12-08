@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-08 09:04",
+"generated": "2026-12-08 09:11",
 "stats": [
 [
 "अ + अ",
@@ -267,7 +267,7 @@
 "ref": "1.2.3",
 "why": "ऽ where the pada shows no lost अ/आ at a word junction",
 "gold": "ने॒तुर्मर्तो॑ऽवृणीत",
-"gold_sug": "ने॒तुर्मर्तो॑वृणीत",
+"gold_sug": "ने॒तुर्मर्तो॑ वृणीत",
 "before": "विश्वे॑ दे॒वस्य॑",
 "after": "स॒ख्यं विश्वे॑",
 "pada": "मर्तः॑ । वृ॒णी॒त॒",
@@ -298,58 +298,6 @@
 "after": "भुव॑नानि स॒म्राड्विश्वेत्तानि॒",
 "pada": "एति॑ । अ॒सी॒द॒त्॒",
 "id": "avagraha-1.2.8.1-6a79f5396a"
-},
-{
-"kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "1.2.8.1",
-"ref": "1.2.15",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "सदो॒ऽस्यदि॑त्याः॒",
-"gold_sug": "",
-"before": "अनु॑। उ॒र्व॑न्तरि॑क्ष॒मन्वि॒ह्यदि॑त्याः॒",
-"after": "सद॒ आसी॒दास्त॑भ्ना॒द्द्यामृ॑ष॒भो",
-"pada": "अदि॑त्याः",
-"id": "avagraha-1.2.8.1-9c6a749829"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "1.2.10.2",
-"ref": "1.2.19",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "अ॑नभिशस्ते॒ऽन्यमनु॑",
-"gold_sug": "अ॑नभिशस्ते॒न्यमनु॑",
-"before": "गृह्णा॒म्यना॑धृष्टमस्यनाधृ॒ष्यं दे॒वाना॒मोजो॑ऽभिशस्ति॒पा",
-"after": "मे दी॒क्षां",
-"pada": "अ॒न॒भि॒श॒स्ते॒न्यमित्य॑नभि-श॒स्ते॒न्यम्",
-"id": "avagraha-1.2.10.2-f72632cba6"
-},
-{
-"kind": "avagraha",
-"sub": "ऽऽ after an आ that is not lost",
-"pid": "1.2.12.1",
-"ref": "1.2.22",
-"why": "ऽऽ after the initial आ of आयु॑षा, which stays (यण् or a consonant before it); nothing is elided",
-"gold": "पृ॑थि॒व्यामस्याऽऽयु॑षा॒",
-"gold_sug": "पृ॑थि॒व्यामस्यायु॑षा॒",
-"before": "अङ्गिरो॒ यो᳚ऽस्यां",
-"after": "नाम्नेहि॒ यत्तेऽना॑धृष्टं॒",
-"pada": "असि॑ । आयु॑षा",
-"id": "avagraha-1.2.12.1-471babfcf7"
-},
-{
-"kind": "avagraha",
-"sub": "ऽऽ after an आ that is not lost",
-"pid": "1.2.12.1",
-"ref": "1.2.22",
-"why": "ऽऽ after the initial आ of आयु॑षा, which stays (यण् or a consonant before it); nothing is elided",
-"gold": "पृथि॒व्यामस्याऽऽयु॑षा॒",
-"gold_sug": "पृथि॒व्यामस्यायु॑षा॒",
-"before": "द्वि॒तीय॑स्यां तृ॒तीय॑स्यां",
-"after": "नाम्नेहि॒ यत्तेऽना॑धृष्टं॒",
-"pada": "असि॑ । आयु॑षा",
-"id": "avagraha-1.2.12.1-66388b1303"
 },
 {
 "kind": "avagraha",
@@ -397,7 +345,7 @@
 "ref": "1.2.33",
 "why": "ऽ where the pada shows no lost अ/आ at a word junction",
 "gold": "नि॒दोऽमि॑त्रमहो",
-"gold_sug": "नि॒दोमि॑त्रमहो",
+"gold_sug": "नि॒दो मि॑त्रमहो",
 "before": "र॒क्षसः॑ पा॒ह्य॑स्मान्द्रु॒हो",
 "after": "अव॒द्यात्॥ र॒क्षो॒हणं॑",
 "pada": "नि॒दः । मि॒त्र॒म॒ह॒ इति॑ मित्र-म॒हः॒",
@@ -701,19 +649,6 @@
 "after": "॥ विव॑स्व आदित्यै॒ष",
 "pada": "व॒रि॒वो॒वित्त॒रेति॑ वरिवोवि॒त्-त॒रा॒ । अस॑त्",
 "id": "avagraha-1.4.22.1-1d9c8251ce"
-},
-{
-"kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "1.4.29.1",
-"ref": "1.4.30",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "उ॒प॒या॒मगृ॑हीतोऽस्य॒ग्नये᳚",
-"gold_sug": "",
-"before": "बा॑धस्व दु॒च्छुना᳚म्॥",
-"after": "त्वा॒ तेज॑स्वत",
-"pada": "उ॒प॒या॒मगृ॑हीत॒ इत्यु॑पया॒म-गृ॒ही॒तः॒",
-"id": "avagraha-1.4.29.1-6b4299dacb"
 },
 {
 "kind": "avagraha",
@@ -1029,58 +964,6 @@
 },
 {
 "kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "1.6.10.1",
-"ref": "1.6.33",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "ए॒वैना᳚न्कुरुतेऽभि॒भूर॑स्यभि॒भूर॒हꣳ",
-"gold_sug": "",
-"before": "स॑जा॒तेषु॑ भूयास॒मित्या॒हाप्र॑तिवादिन",
-"after": "स॑जा॒तेषु॑ भूयास॒मित्या॑ह॒",
-"pada": "कु॒रु॒ते॒",
-"id": "avagraha-1.6.10.1-6f5cf39019"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "1.6.10.4",
-"ref": "1.6.36",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "पुरोऽनुवा॒क्या॑यां",
-"gold_sug": "पुरोनुवा॒क्या॑यां",
-"before": "तस्यै॒ता व्याहृ॑तीः",
-"after": "दध्याद् भ्रातृव्यदेव॒त्या॑",
-"pada": "पु॒रो॒नु॒वा॒क्या॑या॒मिति॑ पुरः-अ॒नु॒वा॒क्या॑याम्",
-"id": "avagraha-1.6.10.4-e90cdb5b65"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "1.6.10.4",
-"ref": "1.6.36",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "पु॑रोऽनुवा॒क्या᳚",
-"gold_sug": "पु॑रोनुवा॒क्या᳚",
-"before": "भ्रातृव्यदेव॒त्या॑ वै",
-"after": "भ्रातृ॑व्यमे॒वास्य॑ य॒ज्ञस्या॒-",
-"pada": "पु॒रो॒नु॒वा॒क्येति॑ पुरः-अ॒नु॒वा॒क्या॑",
-"id": "avagraha-1.6.10.4-6f339eff5a"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "1.6.10.5",
-"ref": "1.6.37",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "पुरोऽनुवा॒क्या॑या",
-"gold_sug": "पुरोनुवा॒क्या॑या",
-"before": "तेषा॑मे॒ता व्याहृ॑तीः",
-"after": "अर्ध॒र्च एकां᳚",
-"pada": "पु॒रो॒नु॒वा॒क्या॑या॒ इति॑ पुरः-अ॒नु॒वा॒क्या॑याः",
-"id": "avagraha-1.6.10.5-ad58f5d16b"
-},
-{
-"kind": "avagraha",
 "sub": "missing (आ + अ)",
 "pid": "1.6.11.5",
 "ref": "1.6.43",
@@ -1341,32 +1224,6 @@
 },
 {
 "kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "1.8.16.2",
-"ref": "1.8.32",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "स्वाहा॒ऽग्नये॑",
-"gold_sug": "स्वाहा॒ग्नये॑",
-"before": "स्वाहो॒र्जो नप्त्रे॒",
-"after": "गृ॒हप॑तये॒ स्वाहा᳚॥",
-"pada": "स्वाहा॑ । अ॒ग्नये॑",
-"id": "avagraha-1.8.16.2-aa987bbe95"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "2.1.1.4",
-"ref": "2.1.4",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "आऽल॑भत॒",
-"gold_sug": "आल॑भत॒",
-"before": "स्वायै॑ दे॒वता॑या॒",
-"after": "ततो॒ वै",
-"pada": "एति॑ । अ॒ल॒भ॒त॒",
-"id": "avagraha-2.1.1.4-0d73513642"
-},
-{
-"kind": "avagraha",
 "sub": "ऽ count",
 "pid": "2.1.2.3",
 "ref": "2.1.9",
@@ -1416,19 +1273,6 @@
 "after": "कृ॑ष्णग्री॒वीꣳ सꣳ॑हि॒तामै॒न्द्रीꣴ",
 "pada": "अ॒ल॒भ॒न्त॒",
 "id": "avagraha-2.1.2.4-b4a98fbce8"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "2.1.3.1",
-"ref": "2.1.16",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "आऽल॑भत॒",
-"gold_sug": "आल॑भत॒",
-"before": "स्वायै॑ दे॒वता॑या॒",
-"after": "ततो॒ वै",
-"pada": "एति॑ । अ॒ल॒भ॒त॒",
-"id": "avagraha-2.1.3.1-0d73513642"
 },
 {
 "kind": "anusvara",
@@ -1515,7 +1359,7 @@
 "ref": "2.1.21",
 "why": "ऽ where the pada shows no lost अ/आ at a word junction",
 "gold": "ए॒तान्दश॑र्षभा॒माऽल॑भेता॒मुमे॒वादि॒त्यꣴ",
-"gold_sug": "ए॒तान्दश॑र्षभा॒माल॑भेता॒मुमे॒वादि॒त्यꣴ",
+"gold_sug": "ए॒तान्दश॑र्षभा॒मा ल॑भेता॒मुमे॒वादि॒त्यꣴ",
 "before": "ब्र॑ह्मवर्च॒सका॑मः॒ स्यात्तस्मा॑",
 "after": "स्वेन॑ भाग॒धेये॒नोप॑",
 "pada": "दश॑र्षभा॒मिति॒ दश॑-ऋ॒ष॒भा॒म्॒ । एति॑ । ल॒भे॒त॒",
@@ -1611,19 +1455,6 @@
 "after": "ए॒तां वा॑रु॒णीं",
 "pada": "अ॒न्नाद्य॒मित्य॑न्न-अद्य॑म् । न",
 "id": "anusvara-2.1.9.1-77799e91c5"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "2.1.9.1",
-"ref": "2.1.53",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "आऽल॑भत॒",
-"gold_sug": "आल॑भत॒",
-"before": "स्वायै॑ दे॒वता॑या॒",
-"after": "ततो॒ वै",
-"pada": "एति॑ । अ॒ल॒भ॒त॒",
-"id": "avagraha-2.1.9.1-0d73513642"
 },
 {
 "kind": "avagraha",
@@ -2056,19 +1887,6 @@
 },
 {
 "kind": "avagraha",
-"sub": "ऽऽ after an आ that is not lost",
-"pid": "2.3.10.3",
-"ref": "2.3.40",
-"why": "ऽऽ after the initial आ of आयु॑षा, which stays (यण् or a consonant before it); nothing is elided",
-"gold": "त्वायु॒षाऽऽयु॑ष्मन्तं",
-"gold_sug": "त्वायु॒षायु॑ष्मन्तं",
-"before": "अ॒ग्निरायु॑ष्मा॒न्थ्स वन॒स्पति॑भि॒रायु॑ष्मा॒न्तेन॒",
-"after": "करोमि॒ सोम॒",
-"pada": "त्वा॒ । आयु॑षा",
-"id": "avagraha-2.3.10.3-ab7ed051dd"
-},
-{
-"kind": "avagraha",
 "sub": "pada does not align here",
 "pid": "2.3.10.3",
 "ref": "2.3.40",
@@ -2079,32 +1897,6 @@
 "after": "आयु॑ष्मन्त॒स्ते॑ऽमृते॑न पि॒तर॒",
 "pada": "",
 "id": "avagraha-2.3.10.3-47dfe3496a"
-},
-{
-"kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "2.3.10.3",
-"ref": "2.3.40",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "स्व॒धयाऽऽयु॑ष्मन्त॒स्तेन॒",
-"gold_sug": "",
-"before": "पि॒तर॒ आयु॑ष्मन्त॒स्ते",
-"after": "त्वायु॒षाऽऽयु॑ष्मन्तं करोमि॥",
-"pada": "स्व॒धयेति॑ स्व-धया॑",
-"id": "avagraha-2.3.10.3-90ce75c91d"
-},
-{
-"kind": "avagraha",
-"sub": "ऽऽ after an आ that is not lost",
-"pid": "2.3.10.3",
-"ref": "2.3.40",
-"why": "ऽऽ after the initial आ of आयु॑ष्मन्तः, which stays (यण् or a consonant before it); nothing is elided",
-"gold": "त्वायु॒षाऽऽयु॑ष्मन्तं",
-"gold_sug": "त्वायु॒षायु॑ष्मन्तं",
-"before": "आयु॑ष्मन्त॒स्ते स्व॒धयाऽऽयु॑ष्मन्त॒स्तेन॒",
-"after": "करोमि॥",
-"pada": "स्व॒धयेति॑ स्व-धया॑ । आयु॑ष्मन्तः",
-"id": "avagraha-2.3.10.3-d42c3028ea"
 },
 {
 "kind": "avagraha",
@@ -2560,19 +2352,6 @@
 "after": "तस्मा॒द्गवि॑ स॒तोभये॑न",
 "pada": "एति॑ । अ॒ह॒र॒त्॒",
 "id": "avagraha-2.5.2.7-68128f2650"
-},
-{
-"kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "2.5.2.6",
-"ref": "2.5.13",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "ते᳚ऽब्रुव॒न्क",
-"gold_sug": "",
-"before": "त्ययो॒स्तेज॒ इति॒",
-"after": "इ॒दमच्छै॒तीति॒ गौरित्य॑ब्रुव॒न्गौर्वाव",
-"pada": "इति॑ । ते",
-"id": "avagraha-2.5.2.6-94b867b963"
 },
 {
 "kind": "anusvara",
@@ -3360,19 +3139,6 @@
 "pid": "3.2.1.2",
 "ref": "3.2.2",
 "why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "पु॒राऽऽयु॑षः॒",
-"gold_sug": "",
-"before": "सर्व॒मायु॑रेति॒ न",
-"after": "प्र मी॑यते",
-"pada": "पु॒रा",
-"id": "avagraha-3.2.1.2-da017abc52"
-},
-{
-"kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "3.2.1.2",
-"ref": "3.2.2",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
 "gold": "गृह्य॒न्तेऽथ॒",
 "gold_sug": "",
 "before": "पव॑मानस्य॒ ग्रहा॑",
@@ -3418,19 +3184,6 @@
 "after": "प्र॒जाप॑तये॒ त्वेति॑",
 "pada": "",
 "id": "avagraha-3.2.1.3-08d4bc6013"
-},
-{
-"kind": "avagraha",
-"sub": "ऽऽ after an आ that is not lost",
-"pid": "3.2.1.3",
-"ref": "3.2.3",
-"why": "ऽऽ after the initial आ of आयु॑षः, which stays (यण् or a consonant before it); nothing is elided",
-"gold": "पु॒राऽऽयु॑षः॒",
-"gold_sug": "पु॒रायु॑षः॒",
-"before": "सर्व॒मायु॑रेति॒ न",
-"after": "प्र मी॑यते",
-"pada": "पु॒रा । आयु॑षः",
-"id": "avagraha-3.2.1.3-c1a090c022"
 },
 {
 "kind": "avagraha",
@@ -4276,19 +4029,6 @@
 "after": "मिथुन॒त्वायो॒शिग॑सि॒ वसु॑भ्यस्त्वा॒",
 "pada": "अ॒नु॒वेत्य॑नु-वा । अ॒सि॒",
 "id": "avagraha-3.5.2.3-b307cbac1d"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "3.5.2.3",
-"ref": "3.5.7",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "प्राऽऽहौजो॑ऽसि",
-"gold_sug": "प्राऽऽहौजो॑सि",
-"before": "ए॒व य॒ज्ञं",
-"after": "पि॒तृभ्य॑स्त्वा पि॒तॄञ्जि॒न्वेत्या॑ह",
-"pada": "आ॒ह॒ । ओजः॑ । अ॒सि॒",
-"id": "avagraha-3.5.2.3-f6cce9a16f"
 },
 {
 "kind": "avagraha",
@@ -5306,32 +5046,6 @@
 },
 {
 "kind": "avagraha",
-"sub": "ऽऽ after an आ that is not lost",
-"pid": "4.4.1.2",
-"ref": "4.4.2",
-"why": "ऽऽ after the initial आ of आ॒दि॒त्येभ्यः॑, which stays (यण् or a consonant before it); nothing is elided",
-"gold": "सुदी॒तिर॑स्याऽऽदि॒त्येभ्य॑स्त्वाऽऽदि॒त्याञ्जि॒न्वौजो॑ऽसि",
-"gold_sug": "सुदी॒तिर॑स्यादि॒त्येभ्य॑स्त्वाऽऽदि॒त्याञ्जि॒न्वौजो॑ऽसि",
-"before": "रु॒द्रेभ्य॑स्त्वा रु॒द्राञ्जि॑न्व",
-"after": "पि॒तृभ्य॑स्त्वा पि॒तॄञ्जि॑न्व॒",
-"pada": "अ॒सि॒ । आ॒दि॒त्येभ्यः॑",
-"id": "avagraha-4.4.1.2-4c501ef0da"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "4.4.1.2",
-"ref": "4.4.2",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "सुदी॒तिर॑स्याऽऽदि॒त्येभ्य॑स्त्वाऽऽदि॒त्याञ्जि॒न्वौजो॑ऽसि",
-"gold_sug": "सुदी॒तिर॑स्याऽऽदि॒त्येभ्य॑स्त्वाऽऽदि॒त्याञ्जि॒न्वौजो॑सि",
-"before": "रु॒द्रेभ्य॑स्त्वा रु॒द्राञ्जि॑न्व",
-"after": "पि॒तृभ्य॑स्त्वा पि॒तॄञ्जि॑न्व॒",
-"pada": "जि॒न्व॒ । ओजः॑ । अ॒सि॒",
-"id": "avagraha-4.4.1.2-28c8fd6e2c"
-},
-{
-"kind": "avagraha",
 "sub": "missing (अ + आ)",
 "pid": "4.4.4.2",
 "ref": "4.4.11",
@@ -5696,19 +5410,6 @@
 },
 {
 "kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "4.6.5.6",
-"ref": "4.6.26",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "म॒रुतोऽनु॑वर्त्मान",
-"gold_sug": "",
-"before": "यथेन्द्रं॒ दैवी॒र्विशो॑",
-"after": "ए॒वमि॒मं यज॑मानं॒",
-"pada": "अनु॑वर्त्मान॒ इत्यनु॑-व॒र्त्मा॒नः॒",
-"id": "avagraha-4.6.5.6-218159abe6"
-},
-{
-"kind": "avagraha",
 "sub": "missing (आ + अ)",
 "pid": "4.6.6.1",
 "ref": "4.6.27",
@@ -5810,19 +5511,6 @@
 "after": "चरू॒णाम॒ङ्काः सू॒नाः",
 "pada": "ऊ॒ष्म॒ण्या॑ । अ॒पि॒धानेत्य॑पि-धाना॑",
 "id": "avagraha-4.6.9.1-66ef2fe751"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "4.7.3.2",
-"ref": "4.7.6",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "मे॒ऽमृतं॑",
-"gold_sug": "मे॒मृतं॑",
-"before": "ऋ॒तं च॑",
-"after": "च मेऽय॒क्ष्मं",
-"pada": "च॒ । मे॒ । ऋ॒तम्",
-"id": "avagraha-4.7.3.2-31d8f0a03f"
 },
 {
 "kind": "avagraha",
@@ -6476,19 +6164,6 @@
 },
 {
 "kind": "avagraha",
-"sub": "pada does not align here",
-"pid": "5.2.10.1",
-"ref": "5.2.54",
-"why": "ऽ at a place where the pada words do not line up with the saṃhitā",
-"gold": "रेतो॑ऽप॒स्या॑",
-"gold_sug": "",
-"before": "यत्प्रा॒चीन॑मैष्ट॒काद्यजुः॑ क्रि॒यते॒",
-"after": "अप॒स्या॑ उप॑",
-"pada": "रेतः॑",
-"id": "avagraha-5.2.10.1-1fc644e120"
-},
-{
-"kind": "avagraha",
 "sub": "missing (आ + अ)",
 "pid": "5.3.1.1",
 "ref": "5.3.1",
@@ -6736,19 +6411,6 @@
 },
 {
 "kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "5.4.2.2",
-"ref": "5.4.6",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "वि॒श्वामि॒त्रोऽद॒दिथ्स",
-"gold_sug": "वि॒श्वामि॒त्रोद॒दिथ्स",
-"before": "उ॒वाच॑ ह",
-"after": "ब्रह्म॒णान्नं॒ यस्यै॒ता",
-"pada": "वि॒श्वामि॑त्र॒ इति॑ वि॒श्व-मि॒त्रः॒ । अद॑त्",
-"id": "avagraha-5.4.2.2-a0b15f7576"
-},
-{
-"kind": "avagraha",
 "sub": "missing (आ + अ)",
 "pid": "5.4.3.3",
 "ref": "5.4.11",
@@ -6850,19 +6512,6 @@
 "after": "निर्व॑पति दीक्षि॒ष्यमा॑णो॒ऽग्निः",
 "pada": "ए॒ति॒ । आ॒ग्ना॒वै॒ष्ण॒वमित्या॑ग्ना-वै॒ष्ण॒वम्",
 "id": "avagraha-5.5.1.4-de2cee18d7"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "5.5.1.2",
-"ref": "5.5.2",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "तत्तेजोऽन्वे॑ति॒",
-"gold_sug": "तत्तेजोन्वे॑ति॒",
-"before": "त॒द्रिय॑ङ्ङ॒ग्निर्द॑हति॒ स्वमे॒व",
-"after": "यन्न नि॒युत्व॑ते॒",
-"pada": "तेजः॑",
-"id": "avagraha-5.5.1.2-8da27e4a72"
 },
 {
 "kind": "avagraha",
@@ -7188,19 +6837,6 @@
 "after": "तक्षुः॒ सोमो॑",
 "pada": "प॒दा । अन्विति॑",
 "id": "avagraha-5.6.8.6-5ed6576208"
-},
-{
-"kind": "avagraha",
-"sub": "ऽ with nothing lost",
-"pid": "5.6.10.1",
-"ref": "5.6.39",
-"why": "ऽ where the pada shows no lost अ/आ at a word junction",
-"gold": "चिनु॒तेऽथो॑",
-"gold_sug": "चिनु॒तेथो॑",
-"before": "चि॑नु॒त ऋ॒तुभि॑रे॒वैनं॑",
-"after": "ए॒तदे॒व सर्व॒मव॑",
-"pada": "चि॒नु॒ते । अथो॒ इति॑",
-"id": "avagraha-5.6.10.1-f4331957ab"
 },
 {
 "kind": "avagraha",

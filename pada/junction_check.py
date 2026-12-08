@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import tsdata as T
 import accent_predict as AP
 import accent as AC
-from translit import to_dev
+from translit import to_dev, to_slp
 
 MARKS = '^_"'
 VOW = AC.VOWELS
@@ -168,6 +168,18 @@ def check(pids, pada, gold, refs):
             if pv[i][6] not in toks:
                 toks.append(pv[i][6])
         n = len(m.group(0))
+        # the alignment can miss a lost अ/आ (स्वाहा॒ऽग्नये॑, ओजो॑ऽसि): explained if a pada word nearby
+        # starts with अ/आ and goes on with the letter that follows the ऽ
+        nxt_ch = strip(gslp[m.end():m.end() + 3]).lstrip()[:1]
+        near = [x for x in (i1, i2) if x is not None]
+        if near and nxt_ch:
+            wn = {pv[x][2] for x in range(max(0, min(near) - 6), min(len(pv), max(near) + 7))}
+            heads = {strip(pv[x][3]) for x in range(len(pv)) if pv[x][2] in wn}
+            # members of an analysed compound too (पु॒रो॒नु॒वा॒क्या॑या॒मिति॑ पुरः-अ॒नु॒वा॒क्या॑याम्)
+            heads |= {strip(to_slp(part)) for x in range(len(pv)) if pv[x][2] in wn
+                      for part in re.split(r'[-\s]', pv[x][6]) if part}
+            if any(h[:1] in ('a', 'A') and h[1:2] == nxt_ch for h in heads):
+                continue
         if i1 is None or i2 is None:
             sub, why = 'pada does not align here', 'ऽ at a place where the pada words do not line up with the saṃhitā'
         elif n >= 2 and pv[i1][0] == 'A' and (i1 == 0 or pv[i1 - 1][2] != pv[i1][2]):
@@ -175,7 +187,13 @@ def check(pids, pada, gold, refs):
                 f'ऽऽ after the initial आ of {to_dev(pv[i1][3])}, which stays (यण् or a consonant before it); nothing is elided'
         else:
             sub, why = 'ऽ with nothing lost', 'ऽ where the pada shows no lost अ/आ at a word junction'
-        edit = None if sub == 'pada does not align here' else (m.start(), n, '')
+        if sub == 'pada does not align here':
+            edit = None
+        elif (sub == 'ऽ with nothing lost' and pv[i1][2] != pv[i2][2]
+              and strip(pv[i2][3])[:1] == strip(gslp[m.end():m.end() + 2])[:1]):
+            edit = (m.start(), n, ' ')         # the words split here: ऽ becomes a space (मर्तो॑ऽवृणीत -> मर्तो॑ वृणीत)
+        else:
+            edit = (m.start(), n, '')          # inside a word: a spurious ऽ just goes (अ॑नभिशस्ते॒ऽन्यमनु॑)
         add('avagraha', why, m.start(), m.end(), toks, sub, edit)
     return out
 
