@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-08 11:21",
+"generated": "2026-12-08 12:19",
 "stats": [
 [
 "अ + अ",
@@ -14,7 +14,7 @@
 [
 "अ + आ",
 0,
-83
+78
 ],
 [
 "अ + आ",
@@ -34,7 +34,7 @@
 [
 "आ + अ",
 0,
-236
+234
 ],
 [
 "आ + अ",
@@ -267,19 +267,6 @@
 "after": "स॒ख्यं विश्वे॑",
 "pada": "मर्तः॑ । वृ॒णी॒त॒",
 "id": "avagraha-1.2.2.1-5f1921541f"
-},
-{
-"kind": "avagraha",
-"sub": "missing (अ + आ)",
-"pid": "1.2.8.1",
-"ref": "1.2.15",
-"why": "pada सदः॑ + आ & the initial आ is lost; expected ऽऽ, the saṃhitā has none",
-"gold": "आसी॒दास्त॑भ्ना॒द्द्यामृ॑ष॒भो",
-"gold_sug": "",
-"before": "सदो॒ऽस्यदि॑त्याः॒ सद॒",
-"after": "अ॒न्तरि॑क्ष॒ममि॑मीत वरि॒माणं॑",
-"pada": "सदः॑ । एति॑",
-"id": "avagraha-1.2.8.1-0373dbaa18"
 },
 {
 "kind": "avagraha",
@@ -1580,19 +1567,6 @@
 "after": "वि॒शोऽव॑गन्तो॒रित्या॑दि॒त्या ए॒वैनं॑",
 "pada": "एति॑ । अ॒मुष्मा॑त्",
 "id": "avagraha-2.3.1.5-601350e187"
-},
-{
-"kind": "avagraha",
-"sub": "missing (अ + आ)",
-"pid": "2.3.2.5",
-"ref": "2.3.10",
-"why": "pada यत् + आ॒ग्ने॒यः & the initial आ is lost; expected ऽऽ, the saṃhitā has none",
-"gold": "भव॑त्याग्ने॒यं",
-"gold_sug": "भव॑त्याऽऽग्ने॒यं",
-"before": "हिर॑ण्यं॒ नश्ये॒द्यदा᳚ग्ने॒यो",
-"after": "वै हिर॑ण्यं॒",
-"pada": "यत् । आ॒ग्ने॒यः",
-"id": "avagraha-2.3.2.5-d9c06f29f6"
 },
 {
 "kind": "avagraha",
@@ -4847,45 +4821,6 @@
 {
 "kind": "avagraha",
 "sub": "missing (अ + आ)",
-"pid": "4.5.3.2",
-"ref": "4.5.8",
-"why": "pada नमः॑ + आ॒त॒न्वा॒नेभ्यः॒ & the initial आ is lost; expected ऽऽ, the saṃhitā has none",
-"gold": "आतन्वा॒नेभ्यः॑",
-"gold_sug": "आऽऽतन्वा॒नेभ्यः॑",
-"before": "नमो॒ नम॑",
-"after": "प्रति॒दधा॑नेभ्यश्च वो॒",
-"pada": "नमः॑ । आ॒त॒न्वा॒नेभ्य॒ इत्या॑-त॒न्वा॒नेभ्यः॑",
-"id": "avagraha-4.5.3.2-dc321e6b1d"
-},
-{
-"kind": "avagraha",
-"sub": "missing (अ + आ)",
-"pid": "4.5.3.2",
-"ref": "4.5.8",
-"why": "pada नमः॑ + आ॒यच्छ॑द्भ्यः॒ & the initial आ is lost; expected ऽऽ, the saṃhitā has none",
-"gold": "आ॒यच्छ॑द्भ्यो",
-"gold_sug": "आ॒ऽऽयच्छ॑द्भ्यो",
-"before": "नमो॒ नम॑",
-"after": "विसृ॒जद्भ्य॑श्च वो॒",
-"pada": "नमः॑ । आ॒यच्छ॑द्भ्य॒ इत्या॒यच्छ॑त्-भ्यः॒",
-"id": "avagraha-4.5.3.2-96d2e10634"
-},
-{
-"kind": "avagraha",
-"sub": "missing (अ + आ)",
-"pid": "4.5.3.2",
-"ref": "4.5.8",
-"why": "pada नमः॑ + आसी॑नेभ्यः & the initial आ is lost; expected ऽऽ, the saṃhitā has none",
-"gold": "आसी॑नेभ्यः॒",
-"gold_sug": "आऽऽसी॑नेभ्यः॒",
-"before": "नमो॒ नम॒",
-"after": "शया॑नेभ्यश्च वो॒",
-"pada": "नमः॑ । आसी॑नेभ्यः",
-"id": "avagraha-4.5.3.2-4ed1f839d2"
-},
-{
-"kind": "avagraha",
-"sub": "missing (अ + आ)",
 "pid": "4.5.6.2",
 "ref": "4.5.14",
 "why": "pada च॒ + आ॒शुर॑था॒य & the initial आ is lost; expected ऽऽ, the saṃhitā has none",
@@ -5783,19 +5718,6 @@
 {
 "kind": "avagraha",
 "sub": "missing (आ + अ)",
-"pid": "5.2.10.1",
-"ref": "5.2.54",
-"why": "pada अ॒प॒स्याः॑ + अ॒प॒स्याः॑ & the initial अ is lost; expected ऽ, the saṃhitā has none",
-"gold": "अप॒स्या॑",
-"gold_sug": "",
-"before": "क्रि॒यते॒ रेतो॑ऽप॒स्या॑",
-"after": "उप॑ दधाति॒",
-"pada": "अ॒प॒स्याः॑",
-"id": "avagraha-5.2.10.1-829ed560c9"
-},
-{
-"kind": "avagraha",
-"sub": "missing (आ + अ)",
 "pid": "5.2.10.3",
 "ref": "5.2.56",
 "why": "pada ब्रह्म॑णा + अन्न॑म् & the initial अ is lost; expected ऽ, the saṃhitā has none",
@@ -6091,19 +6013,6 @@
 "after": "मृ॑श॒त्युपै॑न॒मुत्त॑रो य॒ज्ञो",
 "pada": "अथ॑ । अ॒भीति॑",
 "id": "avagraha-5.4.10.2-e3c4f2d7dc"
-},
-{
-"kind": "avagraha",
-"sub": "missing (आ + अ)",
-"pid": "5.4.12.1",
-"ref": "5.4.56",
-"why": "pada तस्मा॑त् + अश्वः॑ & the initial अ is lost; expected ऽ, the saṃhitā has none",
-"gold": "गाय॒त्रिय॒स्तस्मा॒थ्सर्वाꣴ॑श्च॒तुरः॑",
-"gold_sug": "",
-"before": "यत्ति॒स्रो॑ऽनु॒ष्टुभ॒स्तस्मा॒दश्व॑स्त्रि॒भिस्तिष्ठꣴ॑स्तिष्ठति॒ यच्चत॑स्रो",
-"after": "प॒दः प्र॑ति॒दध॒त्पला॑यते",
-"pada": "तस्मा॑त् । अश्वः॑",
-"id": "avagraha-5.4.12.1-6e9d2262de"
 },
 {
 "kind": "avagraha",

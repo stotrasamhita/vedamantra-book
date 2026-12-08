@@ -126,6 +126,11 @@ def check(pids, pada, gold, refs):
                 how = 'merged into आ'                     # माऽघशꣳ॑सो (अ/आ + अ), नाऽऽर्ति॑म् (अ/आ + आ)
             else:
                 continue                                  # यण् etc.: the initial vowel survives
+            # the first word must end in its vowel (a visarga only where अः became ओ): तस्मा॑त् + अश्वः॑ is
+            # तस्मा॒दश्वः॑ and अ॒प॒स्याः॑ + उप॑ is अप॒स्या॑ उप॑, no vowel lost
+            tail = re.search('[^' + VOW + ']*$', strip(a[3])).group(0)
+            if tail and not (tail == 'H' and how == 'after ए/ओ'):
+                continue
             if k in merged_k:
                 continue      # the same merged vowel as the junction before (इह + आ + असदः): one card, ऽऽऽ
             merged_k.add(k)

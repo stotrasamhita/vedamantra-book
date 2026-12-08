@@ -103,6 +103,10 @@ def main(path, items_path=None):
         v = d['data']
         if v.get('applied') or v.get('verdict') not in ('fix-pada', 'fix-gold', 'fix-both', 'no-change'):
             continue
+        if CTX and d['id'] not in CTX:
+            # the check no longer raises this card (it was a false alarm): nothing to apply
+            manual.append((d['id'], 'withdrawn', v.get('gold_old', ''), v.get('gold_new', '') + '  [card withdrawn]'))
+            continue
         pid, ok = v['pid'], True
         if v['verdict'] in ('fix-pada', 'fix-both') and v['pada_new'] != v['pada_old']:
             ed = pada_edits(pada[pid]['text'], v['pada_old'], v['pada_new'])
