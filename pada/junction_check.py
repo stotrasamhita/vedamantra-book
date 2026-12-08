@@ -110,7 +110,7 @@ def check(pids, pada, gold, refs):
                     marks = gslp[gv[k1][2] + 1:p0]
                     sep = '' if sub == 'सम् joined to its verb' else ' '
                     edit = (gv[k1][2] + 1, p0 - gv[k1][2] - 1 + nm.end(), 'M' + marks + sep)
-                add('anusvara', f'पद {to_dev(a[3])} + {to_dev(b[3])}: the saṃhitā has “{to_dev(jp.strip())}”, '
+                add('anusvara', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the saṃhitā has “{to_dev(jp.strip())}”, '
                     f'not anusvāra', gv[k1][2], gv[k2][2], toks, sub, edit)
         # --- avagraha: a word-initial अ/आ lost in sandhi
         if b[0] in 'aA' and not hc and (k1 is None) != (k2 is None):
@@ -136,7 +136,7 @@ def check(pids, pada, gold, refs):
             exp = 'ऽ' if want == 1 else 'ऽऽ'
             if first == 'अ' and want == 1:
                 if n:
-                    add('avagraha', f'पद {to_dev(a[3])} + {to_dev(b[3])}: short अ + अ, which is usually left '
+                    add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & short अ + अ, which is usually left '
                         f'unmarked (ध॒र्मा॑ऽसि against प्रार्प॑यतु), has {"ऽ" * n}', gv[k][2], nxt, toks,
                         'ऽ on short अ + अ', (gv[k][2] + 1 + m.start(), n, ''))
             elif n == 0 or (want == 1 and n not in (1, 3)) or (want == 2 and n < 2):   # ऽऽऽ: three words merged (योनि॑मि॒हाऽऽऽस॑दः)
@@ -154,7 +154,7 @@ def check(pids, pada, gold, refs):
                     there = re.match('[^' + VOW + ']*', strip(gslp[edit[0]:edit[0] + 12]).replace(' ', '')).group(0)
                     if not rest or rest != there:
                         edit = None
-                add('avagraha', f'पद {to_dev(a[3])} + {to_dev(b[3])}: the initial {to_dev(b[0])} is lost; '
+                add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the initial {to_dev(b[0])} is lost; '
                     f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub, edit)
     # every ऽ in the saṃhitā should be explained by a junction above
     for m in re.finditer("'+", gslp):
