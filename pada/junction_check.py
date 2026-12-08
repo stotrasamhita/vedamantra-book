@@ -1,4 +1,4 @@
-"""Check two saṃhitā conventions at every pada word junction (TS before UPTO, default 6.1):
+"""Check two saṃhitā conventions at every pada word junction (TS before UPTO, default 8: all seven kāṇḍas):
 
   anusvara  a pada word ending in म् before a consonant is written with anusvāra in the
             saṃhitā (तेषां॒ तद्भा॑ग॒धेयं॒), not as the nasal of the next consonant (तेषा॒न्तद्भा॑ग॒धेय॒न्);
@@ -7,7 +7,7 @@
             saṃhitā stands at such a junction.
 
 Junctions are found by aligning the pada vowels with the saṃhitā's (accent_predict.analyse_anuvaka).
-Writes kandas-pada/junctions/items.json.   Usage: [UPTO=6.1] junction_check.py
+Writes kandas-pada/junctions/items.json.   Usage: [UPTO=6.1] junction_check.py  (UPTO=6.1: kāṇḍas 1–5 only)
 """
 import hashlib, json, os, re, sys, time
 from collections import OrderedDict, Counter
@@ -19,7 +19,7 @@ from translit import to_dev, to_slp
 
 MARKS = '^_"'
 VOW = AC.VOWELS
-NASAL_OK = 'M#$'                    # anusvāra, ꣳ, ꣴ
+NASAL_OK = 'M#$!'                   # anusvāra, ꣳ, ꣴ, and ँ (ए॒वैनाँ᳚ल्लो॒केभ्यः: the nasal ल्ल is right)
 STOP_CLASS = {**{c: 'k' for c in 'kKgGN'}, **{c: 'c' for c in 'cCjJY'}, **{c: 'ṭ' for c in 'wWqQR'},
               **{c: 't' for c in 'tTdDn'}, **{c: 'p' for c in 'pPbBm'}, **{c: 'y' for c in 'yrlv'},
               **{c: 'ś' for c in 'Szsh'}}
@@ -109,10 +109,11 @@ def check(pids, pada, gold, refs):
                 # the nasal counts only if the next word's own consonants follow it; otherwise the
                 # saṃhitā has dropped म् altogether (ई म॒न्द्रासु॑ for ईं म॒न्द्रासु॑): anusvāra is added
                 # and the next word's म stays
-                nm = re.match(r"\s*[NYRnm]\s*(?=" + re.escape(hc[0]) + ")", gslp[p0:gv[k2][2]])
+                # a svara written after the म् moves onto the anusvāra: हवम्᳚ म॒ -> हवं᳚ म॒
+                nm = re.match(r"\s*[NYRnm]([" + re.escape(MARKS) + r"]*)\s*(?=" + re.escape(hc[0]) + ")", gslp[p0:gv[k2][2]])
                 if not nm:
-                    nm = re.match(r"\s*", gslp[p0:gv[k2][2]])
-                marks = gslp[gv[k1][2] + 1:p0]
+                    nm = re.match(r"\s*()", gslp[p0:gv[k2][2]])
+                marks = gslp[gv[k1][2] + 1:p0] + nm.group(1)
                 sep = ' '                          # सं भ॑रति too: a space after the anusvāra (user, 2026-12-08)
                 edit = (gv[k1][2] + 1, p0 - gv[k1][2] - 1 + nm.end(), 'M' + marks + sep)
                 add('anusvara', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the saṃhitā has “{to_dev(jp.strip())}”, '
@@ -264,7 +265,7 @@ def check(pids, pada, gold, refs):
 def main():
     pada, _, _ = T.load_pada()
     gold = T.load_gold()
-    upto = tuple(map(int, os.environ.get('UPTO', '6.1').split('.')))
+    upto = tuple(map(int, os.environ.get('UPTO', '8').split('.')))
     anus = OrderedDict()
     for pid in pada:
         if tuple(map(int, pid.split('.')))[:len(upto)] < upto:
