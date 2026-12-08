@@ -1,0 +1,183 @@
+"""Check two saṃhitā conventions at every pada word junction (TS before UPTO, default 6.1):
+
+  anusvara  a pada word ending in म् before a consonant is written with anusvāra in the
+            saṃhitā (तेषां॒ तद्भा॑ग॒धेयं॒), not as the nasal of the next consonant (तेषा॒न्तद्भा॑ग॒धेय॒न्);
+  avagraha  a word-initial अ that is lost in sandhi (after ए/ओ, or merged into a long आ) is shown by
+            ऽ (माऽघशꣳ॑सो, ते᳚ऽब्रुवन्); a lost word-initial आ by ऽऽ (नाऽऽर्ति॑म्); and every ऽ in the
+            saṃhitā stands at such a junction.
+
+Junctions are found by aligning the pada vowels with the saṃhitā's (accent_predict.analyse_anuvaka).
+Writes kandas-pada/junctions/items.json.   Usage: [UPTO=6.1] junction_check.py
+"""
+import hashlib, json, os, re, sys, time
+from collections import OrderedDict, Counter
+sys.path.insert(0, os.path.dirname(__file__))
+import tsdata as T
+import accent_predict as AP
+import accent as AC
+from translit import to_dev
+
+MARKS = '^_"'
+VOW = AC.VOWELS
+NASAL_OK = 'M#$'                    # anusvāra, ꣳ, ꣴ
+STOP_CLASS = {**{c: 'k' for c in 'kKgGN'}, **{c: 'c' for c in 'cCjJY'}, **{c: 'ṭ' for c in 'wWqQR'},
+              **{c: 't' for c in 'tTdDn'}, **{c: 'p' for c in 'pPbBm'}, **{c: 'y' for c in 'yrlv'},
+              **{c: 'ś' for c in 'Szsh'}}
+STATS = Counter()
+OUT = os.path.join(T.ROOT, 'kandas-pada', 'junctions', 'items.json')
+
+
+def strip(s):
+    return re.sub('[' + re.escape(MARKS) + ']', '', s)
+
+
+def tail_cons(w):
+    """Consonants after the last vowel of an SLP word (marks dropped)."""
+    m = re.search('[' + VOW + '][^' + VOW + ']*$', strip(w))
+    return m.group(0)[1:] if m else strip(w)
+
+
+def head_cons(w):
+    m = re.match('[^' + VOW + ']*', strip(w))
+    return m.group(0)
+
+
+def word_at(gslp, pos):
+    """(start, end) of the space-delimited saṃhitā word holding pos."""
+    s = max((m.end() for m in re.finditer(r'[\s।॥]', gslp[:pos])), default=0)
+    m = re.compile(r'[\s।॥]').search(gslp, pos)
+    return s, (m.start() if m else len(gslp))
+
+
+def ctx(gslp, s, e):
+    pre = gslp[max(0, s - 80):s].split(' ')[-3:]
+    post = gslp[e:e + 80].split(' ')[:3]
+    return to_dev(' '.join(pre)).strip(), to_dev(gslp[s:e]), to_dev(' '.join(post)).strip()
+
+
+def check(pids, pada, gold, refs):
+    R = AP.analyse_anuvaka(pids, pada, gold)
+    pv, gv, gslp, bounds, src = R['pv'], R['gv'], R['gslp'], R['bounds'], R['src']
+    g_of = {i: k for k, i in enumerate(src) if i is not None}
+    out, explained = [], set()
+
+    def pid_at(pos):
+        return pids[next((j for j, b in enumerate(bounds) if pos < b), len(pids) - 1)]
+
+    def add(kind, why, pos_from, pos_to, toks, sub=''):
+        s, _ = word_at(gslp, pos_from)
+        _, e = word_at(gslp, max(pos_from, pos_to - 1))
+        q = pid_at(pos_from)
+        before, word, after = ctx(gslp, s, e)
+        out.append(dict(kind=kind, sub=sub, pid=q, ref=refs[q], why=why, gold=word,
+                        before=before, after=after, pada=' । '.join(toks)))
+
+    for i in range(len(pv) - 1):
+        a, b = pv[i], pv[i + 1]
+        if a[2] == b[2]:
+            continue                                     # not a word junction
+        k1, k2 = g_of.get(i), g_of.get(i + 1)
+        toks = [a[6]] if a[6] == b[6] else [a[6], b[6]]
+        # --- anusvāra: word ending in म् before a consonant
+        tc, hc = tail_cons(a[3]), head_cons(b[3])
+        if tc == 'm' and hc and k1 is not None and k2 is not None and k2 > k1:
+            j = gslp[gv[k1][2] + 1:gv[k2][2]]
+            jp = strip(j)
+            if not re.search('[।॥]', jp) and not any(c in jp for c in NASAL_OK):
+                cls = STOP_CLASS.get(hc[0], '?')
+                if strip(a[3]) == 'sam' and ' ' not in j:
+                    sub = 'सम् joined to its verb'          # सम्भ॑रति: one word in the saṃhitā
+                elif cls in 'yś':
+                    sub = 'before a semivowel' if cls == 'y' else 'before a sibilant or h'
+                else:
+                    sub = 'between words'
+                add('anusvara', f'पद {to_dev(a[3])} + {to_dev(b[3])}: the saṃhitā has “{to_dev(jp.strip())}”, '
+                    f'not anusvāra', gv[k1][2], gv[k2][2], toks, sub)
+        # --- avagraha: a word-initial अ/आ lost in sandhi
+        if b[0] in 'aA' and not hc and (k1 is None) != (k2 is None):
+            k = k1 if k1 is not None else k2
+            gvow = gv[k][0]
+            if gvow in 'eo' and b[0] == 'a':
+                how = 'after ए/ओ'                         # ते᳚ऽब्रुवन्, देवोऽसि
+            elif gvow == 'A' and a[0] in 'aA':
+                how = 'merged into आ'                     # माऽघशꣳ॑सो (अ/आ + अ), नाऽऽर्ति॑म् (अ/आ + आ)
+            else:
+                continue                                  # यण् etc.: the initial vowel survives
+            nxt = gv[k + 1][2] if k + 1 < len(gv) else len(gslp)
+            j = gslp[gv[k][2] + 1:nxt]
+            m = re.search("'+", j)
+            n = len(m.group(0)) if m else 0
+            want = 1 if b[0] == 'a' else 2
+            if m:
+                for p in range(gv[k][2] + 1 + m.start(), gv[k][2] + 1 + m.end()):
+                    explained.add(p)
+            # the rule as practised: ऽ after ए/ओ and after आ; ऽऽ for a lost आ; a short अ + अ is not marked
+            first = 'ए/ओ' if how == 'after ए/ओ' else ('अ' if a[0] == 'a' else 'आ')
+            STATS[(f'{first} + {to_dev(b[0])}', n)] += 1
+            exp = 'ऽ' if want == 1 else 'ऽऽ'
+            if first == 'अ' and want == 1:
+                if n:
+                    add('avagraha', f'पद {to_dev(a[3])} + {to_dev(b[3])}: short अ + अ, which is usually left '
+                        f'unmarked (ध॒र्मा॑ऽसि against प्रार्प॑यतु), has {"ऽ" * n}', gv[k][2], nxt, toks,
+                        'ऽ on short अ + अ')
+            elif n == 0 or (want == 1 and n not in (1, 3)) or (want == 2 and n < 2):   # ऽऽऽ: three words merged (योनि॑मि॒हाऽऽऽस॑दः)
+                if n:
+                    sub = 'ऽ count'
+                elif strip(a[3]) == 'A':
+                    sub = 'missing after the upasarga आ'
+                else:
+                    sub = f'missing ({first} + {to_dev(b[0])})'
+                add('avagraha', f'पद {to_dev(a[3])} + {to_dev(b[3])}: the initial {to_dev(b[0])} is lost; '
+                    f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub)
+    # every ऽ in the saṃhitā should be explained by a junction above
+    for m in re.finditer("'+", gslp):
+        if any(p in explained for p in range(m.start(), m.end())):
+            continue
+        k = sum(1 for v in gv if v[2] < m.start()) - 1
+        i1 = src[k] if 0 <= k < len(src) else None
+        i2 = src[k + 1] if k + 1 < len(src) else None
+        toks = []
+        for i in sorted({i for i in (i1 - 1 if i1 else None, i1, i2) if i is not None}):
+            if pv[i][6] not in toks:
+                toks.append(pv[i][6])
+        n = len(m.group(0))
+        if i1 is None or i2 is None:
+            sub, why = 'pada does not align here', 'ऽ at a place where the pada words do not line up with the saṃhitā'
+        elif n >= 2 and pv[i1][0] == 'A' and (i1 == 0 or pv[i1 - 1][2] != pv[i1][2]):
+            sub, why = 'ऽऽ after an आ that is not lost', \
+                f'ऽऽ after the initial आ of {to_dev(pv[i1][3])}, which stays (यण् or a consonant before it); nothing is elided'
+        else:
+            sub, why = 'ऽ with nothing lost', 'ऽ where the pada shows no lost अ/आ at a word junction'
+        add('avagraha', why, m.start(), m.end(), toks, sub)
+    return out
+
+
+def main():
+    pada, _, _ = T.load_pada()
+    gold = T.load_gold()
+    upto = tuple(map(int, os.environ.get('UPTO', '6.1').split('.')))
+    anus = OrderedDict()
+    for pid in pada:
+        if tuple(map(int, pid.split('.')))[:len(upto)] < upto:
+            anus.setdefault(pid.rsplit('.', 1)[0], []).append(pid)
+    refs = T.prashna_refs(pada)
+    items = []
+    for pids in anus.values():
+        items += check(pids, pada, gold, refs)
+    for it in items:
+        it['id'] = f"{it['kind']}-{it['pid']}-" + hashlib.sha1((it['gold'] + '|' + it['pada'] + '|' + it['sub']).encode()).hexdigest()[:10]
+    seen = Counter()
+    for it in items:                       # the same word twice in a panchāśat: number the repeats
+        seen[it['id']] += 1
+        if seen[it['id']] > 1:
+            it['id'] += f"-{seen[it['id']]}"
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, 'w', encoding='utf-8') as fh:
+        stats = [[k[0], k[1], v] for k, v in sorted(STATS.items())]
+        json.dump(dict(generated=time.strftime('%Y-%m-%d %H:%M'), stats=stats, items=items), fh, ensure_ascii=False, indent=0)
+    print(len(items), Counter((i['kind'], i['sub']) for i in items))
+    return items
+
+
+if __name__ == '__main__':
+    main()

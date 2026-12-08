@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anusvāra and Avagraha Check</title>
+<meta name="claude:search" content="A proofreading list of places in the Taittirīya Saṃhitā (kāṇḍas 1–5) where the written anusvāra or avagraha departs from the convention, found by lining up the pada-pāṭha with the saṃhitā. Each card shows the saṃhitā word in context, the pada words behind it and why it was flagged, grouped by kind, with a table of how each sandhi is marked now. Filters by group and praśna, and a tick per card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a proofreader's sheet — quiet, exact, no ornament.
+   IDEA: the corrector's slip clipped to a page: the word, its neighbours, the mark in the margin.
+   PICTURE: the tally of how each junction is written now, drawn as split bars; then the slips.
+   COLOUR and TYPE: white paper, ink #1c1a2b, kumkum #c2364b for flags, deep teal #0d5c63 for agreement; Noto Serif Devanagari + Source Sans 3.
+   LAYOUT: title, tally, filter row, then one column of slips. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111118);--ink:light-dark(#1c1a2b,#ece9f4);--mute:light-dark(#5d5a6e,#a7a3b8);--line:light-dark(#e3e0ea,#2a2836);--card:light-dark(#fbfafd,#191823);--flag:light-dark(#c2364b,#ff7085);--ok:light-dark(#0d5c63,#5cc3cb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:600}
+h2{font-size:21px;margin:28px 0 10px;font-weight:600}
+.lede{max-width:68ch;color:var(--mute);margin:0}
+.dv{font-family:"Noto Serif Devanagari",serif}
+.tally{display:grid;gap:10px;margin-top:22px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 11em;gap:12px;align-items:center}
+.bar{display:flex;height:26px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%}
+.bar .a{background:var(--ok)}.bar .b{background:var(--flag)}
+.row .n{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
+.key{font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 4px 0 10px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);z-index:2}
+select,button,label.chk{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 12px}
+label.chk{display:inline-flex;align-items:center;gap:8px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.count{color:var(--mute);font-size:15px;margin-left:auto}
+.grp{margin-top:26px}
+.grp h3{font-size:18px;margin:0 0 4px}
+.grp p{margin:0 0 10px;color:var(--mute);max-width:75ch;font-size:15px}
+.slip{display:grid;grid-template-columns:5.5em minmax(0,1fr) 44px;gap:4px 14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--flag);border-radius:6px;background:var(--card);margin-bottom:8px}
+.slip.done{border-left-color:var(--ok);opacity:.55}
+.ref{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sam{font-size:19px;line-height:1.9}
+.sam .ctx{color:var(--mute)}
+.sam b{font-weight:600;background:light-dark(#fbe7ea,#3a1d24);padding:0 3px;border-radius:3px}
+.pada{font-size:16px;color:var(--mute)}
+.why{grid-column:2;font-size:14px;color:var(--mute)}
+.tick{grid-row:1/span 3;grid-column:3;width:44px;height:44px;accent-color:var(--ok)}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:600px){.row{grid-template-columns:6.5em minmax(0,1fr)}.row .n{grid-column:2;text-align:left}.slip{grid-template-columns:minmax(0,1fr) 44px}.why,.pada,.sam{grid-column:1}.tick{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Anusvāra and avagraha at word junctions, TS 1.1–5.7</h1>
+  <p class="lede">Each pada word junction is lined up with the saṃhitā. Flagged: an anusvāra still written as the nasal of the next consonant, a lost अ or आ without its ऽ, and a ऽ where the pada shows nothing lost. Where practice is split, the slips list the smaller side. References are K.P.n.</p>
+
+  <h2>How each lost vowel is marked now</h2>
+  <div class="tally" id="tally"></div>
+  <div class="key"><i style="background:var(--ok)"></i>marked (ऽ, or ऽऽ for आ) <i style="background:var(--flag)"></i>unmarked</div>
+
+  <div class="filters" style="margin-top:24px">
+    <select id="fg" aria-label="Group"></select>
+    <select id="fp" aria-label="Praśna"></select>
+    <label class="chk"><input type="checkbox" id="fd"> hide ticked</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="list"><p class="empty">Loading…</p></div>
+</div>
+<script>
+{
+const GROUPS = [
+  ['anusvara|between words', 'Anusvāra written as a nasal consonant between words', 'The pada word ends in म् and the next begins with a consonant, but the saṃhitā joins them with ङ्/ञ्/ण्/न्/म् (तेषा॒न्तद्) instead of anusvāra and a space (तेषां॒ तद्).'],
+  ['anusvara|before a semivowel', 'Before a semivowel', 'म् before य/र/ल/व written without anusvāra.'],
+  ['anusvara|सम् joined to its verb', 'सम् joined to its verb', 'सम्भ॑रति, सम्पृ॑च्यध्वम्: written as one word in the saṃhitā, so the nasal may be right. Listed so you can decide.'],
+  ['avagraha|missing (ए/ओ + अ)', 'Lost अ after ए/ओ without ऽ', 'Almost always marked (1473 of 1480).'],
+  ['avagraha|missing (आ + अ)', 'आ + अ without ऽ', 'Marked ऽ in most places (माऽघशꣳ॑सो); these are not.'],
+  ['avagraha|missing after the upasarga आ', 'After the upasarga आ, without ऽ', 'आ + अ (आसी॑दत्, आ + अ॒न्तरि॑क्षम्) and आ + आ: perhaps a convention of its own. Decide as a group.'],
+  ['avagraha|missing (अ + आ)', 'अ + आ without ऽऽ', 'A lost word-initial आ is usually shown as ऽऽ (नाऽऽर्ति॑म्).'],
+  ['avagraha|missing (आ + आ)', 'आ + आ without ऽऽ', 'Usually ऽऽ (माऽऽस्था॒त्).'],
+  ['avagraha|ऽ count', 'ऽ where ऽऽ is expected, or the reverse', 'The number of avagrahas does not match the lost vowel (अ → ऽ, आ → ऽऽ).'],
+  ['avagraha|ऽ on short अ + अ', 'ऽ on short अ + अ', 'Short अ + अ is left unmarked in 1658 places (प्रार्प॑यतु); these 33 carry ऽ.'],
+  ['avagraha|ऽ with nothing lost', 'ऽ with nothing lost', 'The pada shows no lost अ/आ here: the saṃhitā or the pada may be wrong (मर्तो॑ऽवृणीत, pada वृणीत).'],
+  ['avagraha|ऽऽ after an आ that is not lost', 'ऽऽ after an आ that stays', 'असि + आयु॑षा → अस्याऽऽयु॑षा: the आ survives (यण्), so nothing is elided.'],
+  ['avagraha|pada does not align here', 'Pada and saṃhitā do not line up', 'A ऽ where the pada words do not line up with the saṃhitā (often a passage the pada abbreviates). Low priority.']
+];
+const KEY = 'junction-done-v1';
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+let items = [];
+
+function tally(stats) {
+  const rows = {};
+  for (const [k, n, v] of stats) { rows[k] = rows[k] || [0, 0]; rows[k][n ? 0 : 1] += v; }
+  const order = ['ए/ओ + अ', 'आ + अ', 'अ + अ', 'अ + आ', 'आ + आ'];
+  $('tally').innerHTML = order.filter(k => rows[k]).map(k => {
+    const [m, u] = rows[k], t = m + u;
+    return `<div class="row"><span class="dv">${esc(k)}</span><div class="bar" role="img" aria-label="${m} marked, ${u} unmarked"><span class="a" style="width:${100*m/t}%"></span><span class="b" style="width:${100*u/t}%"></span></div><span class="n">${m} marked · ${u} not</span></div>`;
+  }).join('');
+}
+
+function render() {
+  const g = $('fg').value, p = $('fp').value, hide = $('fd').checked;
+  const sel = items.filter(it => (!g || it.g === g) && (!p || it.pr === p) && !(hide && done[it.id]));
+  $('count').textContent = `${sel.length} of ${items.length}`;
+  const html = GROUPS.map(([key, title, note]) => {
+    const xs = sel.filter(it => it.g === key);
+    if (!xs.length) return '';
+    return `<section class="grp"><h3>${esc(title)} <span class="count">${xs.length}</span></h3><p>${esc(note)}</p>` +
+      xs.map(it => `<div class="slip${done[it.id] ? ' done' : ''}" data-id="${esc(it.id)}">
+        <span class="ref">${esc(it.ref)}</span>
+        <div class="sam dv"><span class="ctx">${esc(it.before)}</span> <b>${esc(it.gold)}</b> <span class="ctx">${esc(it.after)}</span></div>
+        <input type="checkbox" class="tick" aria-label="Done" ${done[it.id] ? 'checked' : ''}>
+        <div class="pada dv" style="grid-column:2">पद: ${esc(it.pada)}</div>
+        <div class="why dv">${esc(it.why)}</div></div>`).join('') + '</section>';
+  }).join('');
+  $('list').innerHTML = html || '<p class="empty">Nothing matches.</p>';
+}
+
+$('list').addEventListener('change', e => {
+  if (!e.target.classList.contains('tick')) return;
+  const slip = e.target.closest('.slip'), id = slip.dataset.id;
+  if (e.target.checked) done[id] = 1; else delete done[id];
+  slip.classList.toggle('done', e.target.checked);
+  try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (err) {}
+});
+for (const id of ['fg', 'fp', 'fd']) $(id).addEventListener('change', render);
+
+fetch('items.json').then(r => r.json()).then(d => {
+  items = d.items.map(it => ({...it, g: it.kind + '|' + it.sub, pr: it.ref.split('.').slice(0, 2).join('.')}));
+  tally(d.stats);
+  const cnt = {}; for (const it of items) cnt[it.g] = (cnt[it.g] || 0) + 1;
+  $('fg').innerHTML = '<option value="">All groups</option>' + GROUPS.filter(x => cnt[x[0]]).map(([k, t]) => `<option value="${esc(k)}">${esc(t)} (${cnt[k]})</option>`).join('');
+  const prs = [...new Set(items.map(it => it.pr))];
+  $('fp').innerHTML = '<option value="">All praśnas</option>' + prs.map(p => `<option>${esc(p)}</option>`).join('');
+  render();
+}).catch(() => { $('list').innerHTML = '<p class="empty">The list could not be loaded.</p>'; });
+}
+</script>
+</body>
+</html>
