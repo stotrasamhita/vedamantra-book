@@ -64,13 +64,23 @@ def check(pids, pada, gold, refs):
     def pid_at(pos):
         return pids[next((j for j, b in enumerate(bounds) if pos < b), len(pids) - 1)]
 
-    def add(kind, why, pos_from, pos_to, toks, sub=''):
+    def add(kind, why, pos_from, pos_to, toks, sub='', edit=None):
+        """edit = (pos, length, replacement) in gslp: the intended correction, shown as gold_sug."""
         s, _ = word_at(gslp, pos_from)
         _, e = word_at(gslp, max(pos_from, pos_to - 1))
         q = pid_at(pos_from)
         before, word, after = ctx(gslp, s, e)
-        out.append(dict(kind=kind, sub=sub, pid=q, ref=refs[q], why=why, gold=word,
+        sug = ''
+        if edit and s <= edit[0] <= e:
+            p, n, rep = edit
+            sug = to_dev(gslp[s:p] + rep + gslp[p + n:e])
+        out.append(dict(kind=kind, sub=sub, pid=q, ref=refs[q], why=why, gold=word, gold_sug=sug,
                         before=before, after=after, pada=' । '.join(toks)))
+
+    def after_marks(p):
+        while p < len(gslp) and gslp[p] in MARKS:
+            p += 1
+        return p
 
     for i in range(len(pv) - 1):
         a, b = pv[i], pv[i + 1]
@@ -91,8 +101,17 @@ def check(pids, pada, gold, refs):
                     sub = 'before a semivowel' if cls == 'y' else 'before a sibilant or h'
                 else:
                     sub = 'between words'
+                # the nasal (with anything up to the next word's consonants) becomes anusvāra, the
+                # vowel's svara kept after it: तेषा॒न्तद् -> तेषां॒ तद्; सम्भ॑रति -> संभ॑रति (one word)
+                p0 = after_marks(gv[k1][2] + 1)
+                nm = re.match(r"\s*[NYRnm]\s*", gslp[p0:gv[k2][2]])
+                edit = None
+                if nm:
+                    marks = gslp[gv[k1][2] + 1:p0]
+                    sep = '' if sub == 'सम् joined to its verb' else ' '
+                    edit = (gv[k1][2] + 1, p0 - gv[k1][2] - 1 + nm.end(), 'M' + marks + sep)
                 add('anusvara', f'पद {to_dev(a[3])} + {to_dev(b[3])}: the saṃhitā has “{to_dev(jp.strip())}”, '
-                    f'not anusvāra', gv[k1][2], gv[k2][2], toks, sub)
+                    f'not anusvāra', gv[k1][2], gv[k2][2], toks, sub, edit)
         # --- avagraha: a word-initial अ/आ lost in sandhi
         if b[0] in 'aA' and not hc and (k1 is None) != (k2 is None):
             k = k1 if k1 is not None else k2
@@ -119,7 +138,7 @@ def check(pids, pada, gold, refs):
                 if n:
                     add('avagraha', f'पद {to_dev(a[3])} + {to_dev(b[3])}: short अ + अ, which is usually left '
                         f'unmarked (ध॒र्मा॑ऽसि against प्रार्प॑यतु), has {"ऽ" * n}', gv[k][2], nxt, toks,
-                        'ऽ on short अ + अ')
+                        'ऽ on short अ + अ', (gv[k][2] + 1 + m.start(), n, ''))
             elif n == 0 or (want == 1 and n not in (1, 3)) or (want == 2 and n < 2):   # ऽऽऽ: three words merged (योनि॑मि॒हाऽऽऽस॑दः)
                 if n:
                     sub = 'ऽ count'
@@ -127,8 +146,16 @@ def check(pids, pada, gold, refs):
                     sub = 'missing after the upasarga आ'
                 else:
                     sub = f'missing ({first} + {to_dev(b[0])})'
+                edit = (gv[k][2] + 1 + m.start(), n, "'" * want) if n else (after_marks(gv[k][2] + 1), 0, "'" * want)
+                if not n:
+                    # only where the letters after the insertion are the rest of the pada word (आसी॒दास्त॑भ्नात्:
+                    # the ऽऽ goes before स्त, not after the first आ)
+                    rest = re.match('[^' + VOW + ']*', strip(b[3])[1:]).group(0)
+                    there = re.match('[^' + VOW + ']*', strip(gslp[edit[0]:edit[0] + 12]).replace(' ', '')).group(0)
+                    if not rest or rest != there:
+                        edit = None
                 add('avagraha', f'पद {to_dev(a[3])} + {to_dev(b[3])}: the initial {to_dev(b[0])} is lost; '
-                    f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub)
+                    f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub, edit)
     # every ऽ in the saṃhitā should be explained by a junction above
     for m in re.finditer("'+", gslp):
         if any(p in explained for p in range(m.start(), m.end())):
@@ -148,7 +175,8 @@ def check(pids, pada, gold, refs):
                 f'ऽऽ after the initial आ of {to_dev(pv[i1][3])}, which stays (यण् or a consonant before it); nothing is elided'
         else:
             sub, why = 'ऽ with nothing lost', 'ऽ where the pada shows no lost अ/आ at a word junction'
-        add('avagraha', why, m.start(), m.end(), toks, sub)
+        edit = None if sub == 'pada does not align here' else (m.start(), n, '')
+        add('avagraha', why, m.start(), m.end(), toks, sub, edit)
     return out
 
 

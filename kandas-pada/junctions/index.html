@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anusvāra and Avagraha Check</title>
-<meta name="claude:search" content="A proofreading list of places in the Taittirīya Saṃhitā (kāṇḍas 1–5) where the written anusvāra or avagraha departs from the convention, found by lining up the pada-pāṭha with the saṃhitā. Each card shows the saṃhitā word in context, the pada words behind it and why it was flagged, grouped by kind, with a table of how each sandhi is marked now. Filters by group, praśna and decided or not; each card takes a verdict (fix the saṃhitā, fix the pada, already correct) that is saved for applying.">
+<meta name="claude:search" content="A proofreading list of places in the Taittirīya Saṃhitā (kāṇḍas 1–5) where the written anusvāra or avagraha departs from the convention, found by lining up the pada-pāṭha with the saṃhitā. Each card shows the saṃhitā word in context, the pada words behind it and why it was flagged, grouped by kind, with a table of how each sandhi is marked now. Filters by group, praśna and decided or not; each card takes a verdict (fix the saṃhitā, with the correction filled in, fix the pada, already correct) that is saved for applying.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -117,6 +117,8 @@ function tally(stats) {
   }).join('');
 }
 
+// the saṃhitā box starts with the intended correction (gold_sug), else the word as it stands
+const gdef = (it, v) => (v === 'fix-gold' || v === 'fix-both') ? (it.gold_sug || it.gold) : it.gold;
 function slip(it) {
   const d = dec[it.id] || {}, v = d.verdict || '';
   const showG = v === 'fix-gold' || v === 'fix-both', showP = v === 'fix-pada' || v === 'fix-both';
@@ -126,8 +128,8 @@ function slip(it) {
     <div class="sam dv"><span class="ctx">${esc(it.before)}</span> <b>${esc(it.gold)}</b> <span class="ctx">${esc(it.after)}</span></div>
     <div class="pada dv"><span class="pill">pada</span>${esc(it.pada)}</div>
     <div class="why dv">${esc(it.why)}</div>
-    <div class="vs">${VERDICTS.map(([k, l]) => `<button type="button" data-id="${esc(it.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>
-    ${showG ? box('gold_new', 'Corrected saṃhitā word (as it stands now; edit, then Save)', d.gold_new ?? it.gold) : ''}
+    <div class="vs">${VERDICTS.map(([k, l]) => `<button type="button" data-id="${esc(it.id)}" data-v="${k}" aria-pressed="${v === k}">${l}${k === 'fix-gold' && it.gold_sug ? ` <span class="dv">→ ${esc(it.gold_sug)}</span>` : ''}</button>`).join('')}</div>
+    ${showG ? box('gold_new', it.gold_sug ? 'Corrected saṃhitā word (the correction filled in; edit if needed, then Save)' : 'Corrected saṃhitā word (no correction could be worked out here: type it, then Save)', d.gold_new ?? gdef(it, v)) : ''}
     ${showP ? box('pada_new', 'Corrected pada (edit, then Save)', d.pada_new ?? it.pada) : ''}
     ${v ? box('note', 'Note (optional)', d.note || '', 'note-in') : ''}
   </div>`;
@@ -162,7 +164,7 @@ async function flush() {
 function save(it, patch) {
   const d = dec[it.id] = {...(dec[it.id] || {}), ...patch};
   queue.set(it.id, {pid: it.pid, kind: 'junction', group: it.g, verdict: d.verdict || '', pada_old: it.pada, gold_old: it.gold,
-    pada_new: d.pada_new ?? it.pada, gold_new: d.gold_new ?? it.gold, note: d.note || '', applied: !!d.applied, updatedAt: Date.now()});
+    pada_new: d.pada_new ?? it.pada, gold_new: d.gold_new ?? gdef(it, d.verdict), note: d.note || '', applied: !!d.applied, updatedAt: Date.now()});
   flush();
 }
 const find = id => items.find(i => i.id === id);
@@ -172,7 +174,10 @@ $('list').addEventListener('click', e => {
   if (b) {
     const it = find(b.dataset.id), v = b.dataset.v;
     sticky.add(it.id);
-    save(it, {verdict: dec[it.id]?.verdict === v ? '' : v});
+    const prev = dec[it.id] || {}, nv = prev.verdict === v ? '' : v, patch = {verdict: nv};
+    // switching verdict resets an untouched box to that verdict's starting word
+    if (prev.gold_new === undefined || prev.gold_new === gdef(it, prev.verdict)) patch.gold_new = gdef(it, nv);
+    save(it, patch);
     render();
     return;
   }
