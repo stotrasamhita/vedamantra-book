@@ -199,6 +199,8 @@ def check(pids, pada, gold, refs):
                       for part in re.split(r'[-\s]', pv[x][6]) if part}
             if any(h[:1] in ('a', 'A') and h[1:2] == nxt_ch for h in heads):
                 continue
+        if (i1 is None or i2 is None) and 0 <= k < len(gv) and gv[k][0] in 'eoA':
+            continue     # no pada words here (the pada abbreviates उ॒प॒या॒मगृ॑हीतोऽसि…): an ordinary ऽ after ए/ओ/आ
         if i1 is None or i2 is None:
             sub, why = 'pada does not align here', 'ऽ at a place where the pada words do not line up with the saṃhitā'
         elif n >= 2 and pv[i1][0] == 'A' and (i1 == 0 or pv[i1 - 1][2] != pv[i1][2]):
