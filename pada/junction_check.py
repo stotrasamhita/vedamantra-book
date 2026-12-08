@@ -112,7 +112,7 @@ def check(pids, pada, gold, refs):
                 if not nm:
                     nm = re.match(r"\s*", gslp[p0:gv[k2][2]])
                 marks = gslp[gv[k1][2] + 1:p0]
-                sep = '' if sub == 'सम् joined to its verb' else ' '
+                sep = ' '                          # सं भ॑रति too: a space after the anusvāra (user, 2026-12-08)
                 edit = (gv[k1][2] + 1, p0 - gv[k1][2] - 1 + nm.end(), 'M' + marks + sep)
                 add('anusvara', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the saṃhitā has “{to_dev(jp.strip())}”, '
                     f'not anusvāra', gv[k1][2], gv[k2][2], toks, sub, edit)
