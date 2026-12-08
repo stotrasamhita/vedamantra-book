@@ -60,7 +60,7 @@ def check(pids, pada, gold, refs):
     R = AP.analyse_anuvaka(pids, pada, gold)
     pv, gv, gslp, bounds, src = R['pv'], R['gv'], R['gslp'], R['bounds'], R['src']
     g_of = {i: k for k, i in enumerate(src) if i is not None}
-    out, explained = [], set()
+    out, explained, merged_k = [], set(), set()
 
     def pid_at(pos):
         return pids[next((j for j, b in enumerate(bounds) if pos < b), len(pids) - 1)]
@@ -126,6 +126,9 @@ def check(pids, pada, gold, refs):
                 how = 'merged into आ'                     # माऽघशꣳ॑सो (अ/आ + अ), नाऽऽर्ति॑म् (अ/आ + आ)
             else:
                 continue                                  # यण् etc.: the initial vowel survives
+            if k in merged_k:
+                continue      # the same merged vowel as the junction before (इह + आ + असदः): one card, ऽऽऽ
+            merged_k.add(k)
             nxt = gv[k + 1][2] if k + 1 < len(gv) else len(gslp)
             j = gslp[gv[k][2] + 1:nxt]
             m = re.search(AV, j)
@@ -162,7 +165,21 @@ def check(pids, pada, gold, refs):
                     # the ऽऽ goes before स्त, not after the first आ)
                     rest = re.match('[^' + VOW + ']*', strip(b[3])[1:]).group(0)
                     there = re.match('[^' + VOW + ']*', strip(gslp[edit[0]:edit[0] + 12]).replace(' ', '')).group(0)
-                    if not rest or rest != there:
+                    if rest:
+                        # the first consonant is enough: यण् can grow the cluster (अभि + अमुम् -> भ्य)
+                        ok = there[:1] == rest[:1]
+                        if ok and gslp[edit[0]:edit[0] + 1] == ' ':
+                            edit = (edit[0], 1, edit[2])    # the ऽ joins the words: वर्च॑साऽगथाः, not वर्च॑साऽ गथाः
+                    else:
+                        # the upasarga आ alone: ऽऽ before the space, as in इ॒हाऽऽ, पय॒साऽऽ (17× in TS 1–5);
+                        # or, when the next word too begins with a lost अ, ऽऽऽ (योनि॑मि॒हाऽऽऽस॑दः = इह + आ + असदः)
+                        ok = b[0] == 'A' and gslp[edit[0]:edit[0] + 1] == ' '
+                        c = next((x for x in pv[i + 2:i + 3] if x[2] != b[2]), None)
+                        if not ok and b[0] == 'A' and c is not None and c[0] == 'a' and g_of.get(i + 2) is None:
+                            rest3 = re.match('[^' + VOW + ']*', strip(c[3])[1:]).group(0)
+                            if rest3 and there[:1] == rest3[:1]:
+                                ok, edit = True, (edit[0], 0, ("'" + mk) * 3)
+                    if not ok:
                         edit = None
                 add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the initial {to_dev(b[0])} is lost; '
                     f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub, edit)
