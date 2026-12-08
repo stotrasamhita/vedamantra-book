@@ -179,6 +179,10 @@ def check(pids, pada, gold, refs):
                             rest3 = re.match('[^' + VOW + ']*', strip(c[3])[1:]).group(0)
                             if rest3 and there[:1] == rest3[:1]:
                                 ok, edit = True, (edit[0], 0, ("'" + mk) * 3)
+                        if not ok and b[0] == "A" and c is not None and strip(c[3])[:1] not in VOW:
+                            # the upasarga आ joined to its verb: ए॒वाऽऽल॑भेत
+                            # only where the आ is fused to the word before (not a word-initial आ the pada misaligned)
+                            ok = there[:1] == strip(c[3])[:1] and gv[k][2] > 0 and gslp[gv[k][2] - 1] not in ' \n'
                     if not ok:
                         edit = None
                 add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the initial {to_dev(b[0])} is lost; '
