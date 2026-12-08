@@ -129,9 +129,9 @@ def check(pids, pada, gold, refs):
             n = m.group(0).count("'") if m else 0
             L = len(m.group(0)) if m else 0
             want = 1 if b[0] == 'a' else 2
-            # an avagraha between anudāttas carries ॒: the vowel before it and the elided vowel are both
-            # anudātta (हा॒ऽ॒ऽ॒त्मान॑म् = हा॒ + आ॒त्मान॑म्, सो॒ऽ॒स्मि॒ताम्)
-            anu = '_' in gv[k][3] and '_' in b[4]
+            # an avagraha between anudāttas carries ॒: the written vowels on both sides are anudātta
+            # (राष्ट्रे॒ऽ॒स्मि॒न्, सो॒ऽ॒स्मि॒ताम्); otherwise it is bare (हा॒ऽऽत्मान॑म्, नाके॒ऽग्निः)
+            anu = '_' in gv[k][3] and k + 1 < len(gv) and '_' in gv[k + 1][3]
             mk = '_' if anu else ''
             if m:
                 for p in range(gv[k][2] + 1 + m.start(), gv[k][2] + 1 + m.end()):
@@ -168,8 +168,8 @@ def check(pids, pada, gold, refs):
                 if anu != has:
                     run = ("'" + mk) * n
                     add('avagraha', (f'pada {to_dev(a[3])} + {to_dev(b[3])} & the ऽ stands between anudāttas '
-                                     f'({to_dev(gv[k][0])}॒ and the elided {to_dev(b[0])}॒), so it carries ॒') if anu else
-                        (f'pada {to_dev(a[3])} + {to_dev(b[3])} & the ऽ is not between anudāttas, so it carries no svara'),
+                                     f'(the syllables on both sides carry ॒), so it carries ॒') if anu else
+                        (f'pada {to_dev(a[3])} + {to_dev(b[3])} & the syllables around the ऽ are not both anudātta, so it carries no svara'),
                         gv[k][2], nxt, toks, 'anudātta on ऽ' if anu else 'svara on ऽ to drop',
                         (gv[k][2] + 1 + m.start(), L, run))
     # every ऽ in the saṃhitā should be explained by a junction above
