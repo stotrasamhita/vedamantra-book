@@ -24,6 +24,7 @@ STOP_CLASS = {**{c: 'k' for c in 'kKgGN'}, **{c: 'c' for c in 'cCjJY'}, **{c: '�
               **{c: 't' for c in 'tTdDn'}, **{c: 'p' for c in 'pPbBm'}, **{c: 'y' for c in 'yrlv'},
               **{c: 'ś' for c in 'Szsh'}}
 STATS = Counter()
+AV = "(?:'[_^\"]*)+"                 # an avagraha run, with any svara marks
 OUT = os.path.join(T.ROOT, 'kandas-pada', 'junctions', 'items.json')
 
 
@@ -124,9 +125,14 @@ def check(pids, pada, gold, refs):
                 continue                                  # यण् etc.: the initial vowel survives
             nxt = gv[k + 1][2] if k + 1 < len(gv) else len(gslp)
             j = gslp[gv[k][2] + 1:nxt]
-            m = re.search("'+", j)
-            n = len(m.group(0)) if m else 0
+            m = re.search(AV, j)
+            n = m.group(0).count("'") if m else 0
+            L = len(m.group(0)) if m else 0
             want = 1 if b[0] == 'a' else 2
+            # an avagraha between anudāttas carries ॒: the vowel before it and the elided vowel are both
+            # anudātta (हा॒ऽ॒ऽ॒त्मान॑म् = हा॒ + आ॒त्मान॑म्, सो॒ऽ॒स्मि॒ताम्)
+            anu = '_' in gv[k][3] and '_' in b[4]
+            mk = '_' if anu else ''
             if m:
                 for p in range(gv[k][2] + 1 + m.start(), gv[k][2] + 1 + m.end()):
                     explained.add(p)
@@ -138,7 +144,7 @@ def check(pids, pada, gold, refs):
                 if n:
                     add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & short अ + अ, which is usually left '
                         f'unmarked (ध॒र्मा॑ऽसि against प्रार्प॑यतु), has {"ऽ" * n}', gv[k][2], nxt, toks,
-                        'ऽ on short अ + अ', (gv[k][2] + 1 + m.start(), n, ''))
+                        'ऽ on short अ + अ', (gv[k][2] + 1 + m.start(), L, ''))
             elif n == 0 or (want == 1 and n not in (1, 3)) or (want == 2 and n < 2):   # ऽऽऽ: three words merged (योनि॑मि॒हाऽऽऽस॑दः)
                 if n:
                     sub = 'ऽ count'
@@ -146,7 +152,8 @@ def check(pids, pada, gold, refs):
                     sub = 'missing after the upasarga आ'
                 else:
                     sub = f'missing ({first} + {to_dev(b[0])})'
-                edit = (gv[k][2] + 1 + m.start(), n, "'" * want) if n else (after_marks(gv[k][2] + 1), 0, "'" * want)
+                edit = ((gv[k][2] + 1 + m.start(), L, ("'" + mk) * want) if n else
+                        (after_marks(gv[k][2] + 1), 0, ("'" + mk) * want))
                 if not n:
                     # only where the letters after the insertion are the rest of the pada word (आसी॒दास्त॑भ्नात्:
                     # the ऽऽ goes before स्त, not after the first आ)
@@ -156,8 +163,17 @@ def check(pids, pada, gold, refs):
                         edit = None
                 add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the initial {to_dev(b[0])} is lost; '
                     f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub, edit)
+            elif n:
+                has = '_' in m.group(0)
+                if anu != has:
+                    run = ("'" + mk) * n
+                    add('avagraha', (f'pada {to_dev(a[3])} + {to_dev(b[3])} & the ऽ stands between anudāttas '
+                                     f'({to_dev(gv[k][0])}॒ and the elided {to_dev(b[0])}॒), so it carries ॒') if anu else
+                        (f'pada {to_dev(a[3])} + {to_dev(b[3])} & the ऽ is not between anudāttas, so it carries no svara'),
+                        gv[k][2], nxt, toks, 'anudātta on ऽ' if anu else 'svara on ऽ to drop',
+                        (gv[k][2] + 1 + m.start(), L, run))
     # every ऽ in the saṃhitā should be explained by a junction above
-    for m in re.finditer("'+", gslp):
+    for m in re.finditer(AV, gslp):
         if any(p in explained for p in range(m.start(), m.end())):
             continue
         k = sum(1 for v in gv if v[2] < m.start()) - 1
@@ -167,7 +183,7 @@ def check(pids, pada, gold, refs):
         for i in sorted({i for i in (i1 - 1 if i1 else None, i1, i2) if i is not None}):
             if pv[i][6] not in toks:
                 toks.append(pv[i][6])
-        n = len(m.group(0))
+        n = m.group(0).count("'")
         # the alignment can miss a lost अ/आ (स्वाहा॒ऽग्नये॑, ओजो॑ऽसि): explained if a pada word nearby
         # starts with अ/आ and goes on with the letter that follows the ऽ
         nxt_ch = strip(gslp[m.end():m.end() + 3]).lstrip()[:1]
@@ -191,9 +207,9 @@ def check(pids, pada, gold, refs):
             edit = None
         elif (sub == 'ऽ with nothing lost' and pv[i1][2] != pv[i2][2]
               and strip(pv[i2][3])[:1] == strip(gslp[m.end():m.end() + 2])[:1]):
-            edit = (m.start(), n, ' ')         # the words split here: ऽ becomes a space (मर्तो॑ऽवृणीत -> मर्तो॑ वृणीत)
+            edit = (m.start(), len(m.group(0)), ' ')         # the words split here: ऽ becomes a space (मर्तो॑ऽवृणीत -> मर्तो॑ वृणीत)
         else:
-            edit = (m.start(), n, '')          # inside a word: a spurious ऽ just goes (अ॑नभिशस्ते॒ऽन्यमनु॑)
+            edit = (m.start(), len(m.group(0)), '')          # inside a word: a spurious ऽ just goes (अ॑नभिशस्ते॒ऽन्यमनु॑)
         add('avagraha', why, m.start(), m.end(), toks, sub, edit)
     return out
 
