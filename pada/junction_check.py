@@ -105,12 +105,15 @@ def check(pids, pada, gold, refs):
                 # the nasal (with anything up to the next word's consonants) becomes anusvāra, the
                 # vowel's svara kept after it: तेषा॒न्तद् -> तेषां॒ तद्; सम्भ॑रति -> संभ॑रति (one word)
                 p0 = after_marks(gv[k1][2] + 1)
-                nm = re.match(r"\s*[NYRnm]\s*", gslp[p0:gv[k2][2]])
-                edit = None
-                if nm:
-                    marks = gslp[gv[k1][2] + 1:p0]
-                    sep = '' if sub == 'सम् joined to its verb' else ' '
-                    edit = (gv[k1][2] + 1, p0 - gv[k1][2] - 1 + nm.end(), 'M' + marks + sep)
+                # the nasal counts only if the next word's own consonants follow it; otherwise the
+                # saṃhitā has dropped म् altogether (ई म॒न्द्रासु॑ for ईं म॒न्द्रासु॑): anusvāra is added
+                # and the next word's म stays
+                nm = re.match(r"\s*[NYRnm]\s*(?=" + re.escape(hc[0]) + ")", gslp[p0:gv[k2][2]])
+                if not nm:
+                    nm = re.match(r"\s*", gslp[p0:gv[k2][2]])
+                marks = gslp[gv[k1][2] + 1:p0]
+                sep = '' if sub == 'सम् joined to its verb' else ' '
+                edit = (gv[k1][2] + 1, p0 - gv[k1][2] - 1 + nm.end(), 'M' + marks + sep)
                 add('anusvara', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the saṃhitā has “{to_dev(jp.strip())}”, '
                     f'not anusvāra', gv[k1][2], gv[k2][2], toks, sub, edit)
         # --- avagraha: a word-initial अ/आ lost in sandhi
