@@ -118,6 +118,15 @@ def check(pids, pada, gold, refs):
                 edit = (gv[k1][2] + 1, p0 - gv[k1][2] - 1 + nm.end(), 'M' + marks + sep)
                 add('anusvara', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the saṃhitā has “{to_dev(jp.strip())}”, '
                     f'not anusvāra', gv[k1][2], gv[k2][2], toks, sub, edit)
+        # --- the upasarga आ before a consonant-initial word stands apart: it merges with the word
+        # before it or not at all, never with a ल॑भेत after it (श्वे॒तमा ल॑भेत, ए॒वाऽऽ ल॑भेत; user, 2026-12-08)
+        if (strip(a[3]) == 'A' and (i == 0 or pv[i - 1][2] != a[2]) and hc and k1 is not None):
+            p = gv[k1][2] + 1
+            while p < len(gslp) and gslp[p] in MARKS + "'":
+                p += 1
+            if gslp[p:p + 1].strip() and gslp[p:p + 1] not in '।॥':
+                add('avagraha', f'the upasarga आ joined to {to_dev(b[3])}: it stands apart before a consonant',
+                    gv[k1][2], p + 1, toks, 'upasarga आ joined to the next word', (p, 0, ' '))
         # --- avagraha: a word-initial अ/आ lost in sandhi
         if b[0] in 'aA' and not hc and (k1 is None) != (k2 is None):
             k = k1 if k1 is not None else k2
