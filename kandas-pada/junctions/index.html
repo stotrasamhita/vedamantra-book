@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anusvāra and Avagraha Check</title>
-<meta name="claude:search" content="A proofreading list of places in the Taittirīya Saṃhitā (kāṇḍas 1–5) where the written anusvāra or avagraha departs from the convention, found by lining up the pada-pāṭha with the saṃhitā. Each card shows the saṃhitā word in context, the pada words behind it and why it was flagged, grouped by kind, with a table of how each sandhi is marked now. Filters by group and praśna, and a tick per card.">
+<meta name="claude:search" content="A proofreading list of places in the Taittirīya Saṃhitā (kāṇḍas 1–5) where the written anusvāra or avagraha departs from the convention, found by lining up the pada-pāṭha with the saṃhitā. Each card shows the saṃhitā word in context, the pada words behind it and why it was flagged, grouped by kind, with a table of how each sandhi is marked now. Filters by group, praśna and decided or not; each card takes a verdict (fix the saṃhitā, fix the pada, already correct) that is saved for applying.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -39,17 +39,27 @@ button{cursor:pointer}
 .grp{margin-top:26px}
 .grp h3{font-size:18px;margin:0 0 4px}
 .grp p{margin:0 0 10px;color:var(--mute);max-width:75ch;font-size:15px}
-.slip{display:grid;grid-template-columns:5.5em minmax(0,1fr) 44px;gap:4px 14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--flag);border-radius:6px;background:var(--card);margin-bottom:8px}
-.slip.done{border-left-color:var(--ok);opacity:.55}
+.slip{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--flag);border-radius:6px;background:var(--card);margin-bottom:8px}
+.slip.done{border-left-color:var(--ok)}
+.slip>*:not(.ref){grid-column:2}
+.pill{display:inline-block;font:600 11px/1.6 "Source Sans 3",system-ui,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:2px}
+.vs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.vs button{min-height:40px;font-size:14px;padding:0 11px;border-radius:7px}
+.vs button[aria-pressed=true]{background:light-dark(#e3f2f2,#12302f);border-color:var(--ok);color:var(--ok);font-weight:600}
+.inrow{display:flex;gap:6px;flex-wrap:wrap}.inrow label{width:100%;font-size:13px;color:var(--mute)}
+.inrow input{flex:1;font:17px "Noto Serif Devanagari",serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.inrow input.note-in{font:15px "Source Sans 3",system-ui,sans-serif}
+.savebtn{border-color:var(--ok)!important;color:var(--ok)!important;font-weight:600}
+.state{font-size:14px;color:var(--mute)}
+.off{color:var(--flag);font-size:14px}
 .ref{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sam{font-size:19px;line-height:1.9}
 .sam .ctx{color:var(--mute)}
 .sam b{font-weight:600;background:light-dark(#fbe7ea,#3a1d24);padding:0 3px;border-radius:3px}
 .pada{font-size:16px;color:var(--mute)}
-.why{grid-column:2;font-size:14px;color:var(--mute)}
-.tick{grid-row:1/span 3;grid-column:3;width:44px;height:44px;accent-color:var(--ok)}
+.why{font-size:14px;color:var(--mute)}
 .empty{color:var(--mute);padding:20px 0}
-@media(max-width:600px){.row{grid-template-columns:6.5em minmax(0,1fr)}.row .n{grid-column:2;text-align:left}.slip{grid-template-columns:minmax(0,1fr) 44px}.why,.pada,.sam{grid-column:1}.tick{grid-column:2}}
+@media(max-width:600px){.row{grid-template-columns:6.5em minmax(0,1fr)}.row .n{grid-column:2;text-align:left}.slip{grid-template-columns:minmax(0,1fr)}.slip>*:not(.ref){grid-column:1}}
 </style>
 </head>
 <body>
@@ -64,9 +74,11 @@ button{cursor:pointer}
   <div class="filters" style="margin-top:24px">
     <select id="fg" aria-label="Group"></select>
     <select id="fp" aria-label="Praśna"></select>
-    <label class="chk"><input type="checkbox" id="fd"> hide ticked</label>
+    <select id="fs" aria-label="Status"><option value="open">Undecided</option><option value="decided">Decided</option><option value="">All</option></select>
     <span class="count" id="count"></span>
+    <span class="state" id="save">Connecting…</span>
   </div>
+  <p class="off" id="off" hidden>Decisions can’t be saved in this view (signed out, or storage unavailable). You can still read the list.</p>
   <div id="list"><p class="empty">Loading…</p></div>
 </div>
 <script>
@@ -86,11 +98,13 @@ const GROUPS = [
   ['avagraha|ऽऽ after an आ that is not lost', 'ऽऽ after an आ that stays', 'असि + आयु॑षा → अस्याऽऽयु॑षा: the आ survives (यण्), so nothing is elided.'],
   ['avagraha|pada does not align here', 'Pada and saṃhitā do not line up', 'A ऽ where the pada words do not line up with the saṃhitā (often a passage the pada abbreviates). Low priority.']
 ];
-const KEY = 'junction-done-v1';
-let done = {};
-try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERDICTS = [['fix-gold', 'Fix the saṃhitā'], ['fix-pada', 'Fix the pada'], ['fix-both', 'Fix both'],
+  ['no-change', 'Already correct'], ['unsure', 'Unsure']];
+const dec = {}, sticky = new Set();
+let col = null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
+const saveEl = $('save');
 let items = [];
 
 function tally(stats) {
@@ -103,32 +117,93 @@ function tally(stats) {
   }).join('');
 }
 
+function slip(it) {
+  const d = dec[it.id] || {}, v = d.verdict || '';
+  const showG = v === 'fix-gold' || v === 'fix-both', showP = v === 'fix-pada' || v === 'fix-both';
+  const box = (f, label, val, cls = '') => `<div class="inrow"><label for="${f}-${esc(it.id)}">${label}</label><input id="${f}-${esc(it.id)}" class="${cls}" data-id="${esc(it.id)}" data-f="${f}" value="${esc(val)}"><button type="button" class="savebtn" data-save="${f}-${esc(it.id)}">Save</button></div>`;
+  return `<div class="slip${v ? ' done' : ''}">
+    <span class="ref">${esc(it.ref)}</span>
+    <div class="sam dv"><span class="ctx">${esc(it.before)}</span> <b>${esc(it.gold)}</b> <span class="ctx">${esc(it.after)}</span></div>
+    <div class="pada dv"><span class="pill">pada</span>${esc(it.pada)}</div>
+    <div class="why dv">${esc(it.why)}</div>
+    <div class="vs">${VERDICTS.map(([k, l]) => `<button type="button" data-id="${esc(it.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>
+    ${showG ? box('gold_new', 'Corrected saṃhitā word (as it stands now; edit, then Save)', d.gold_new ?? it.gold) : ''}
+    ${showP ? box('pada_new', 'Corrected pada (edit, then Save)', d.pada_new ?? it.pada) : ''}
+    ${v ? box('note', 'Note (optional)', d.note || '', 'note-in') : ''}
+  </div>`;
+}
+
 function render() {
-  const g = $('fg').value, p = $('fp').value, hide = $('fd').checked;
-  const sel = items.filter(it => (!g || it.g === g) && (!p || it.pr === p) && !(hide && done[it.id]));
-  $('count').textContent = `${sel.length} of ${items.length}`;
+  const g = $('fg').value, p = $('fp').value, fs = $('fs').value;
+  const sel = items.filter(it => (!g || it.g === g) && (!p || it.pr === p) &&
+    (!fs || (fs === 'open' ? (!dec[it.id]?.verdict || sticky.has(it.id)) : !!dec[it.id]?.verdict)));
+  const decided = items.filter(it => dec[it.id]?.verdict).length;
+  $('count').textContent = `${sel.length} shown · ${decided} of ${items.length} decided`;
   const html = GROUPS.map(([key, title, note]) => {
     const xs = sel.filter(it => it.g === key);
     if (!xs.length) return '';
     return `<section class="grp"><h3>${esc(title)} <span class="count">${xs.length}</span></h3><p>${esc(note)}</p>` +
-      xs.map(it => `<div class="slip${done[it.id] ? ' done' : ''}" data-id="${esc(it.id)}">
-        <span class="ref">${esc(it.ref)}</span>
-        <div class="sam dv"><span class="ctx">${esc(it.before)}</span> <b>${esc(it.gold)}</b> <span class="ctx">${esc(it.after)}</span></div>
-        <input type="checkbox" class="tick" aria-label="Done" ${done[it.id] ? 'checked' : ''}>
-        <div class="pada dv" style="grid-column:2">पद: ${esc(it.pada)}</div>
-        <div class="why dv">${esc(it.why)}</div></div>`).join('') + '</section>';
+      xs.map(slip).join('') + '</section>';
   }).join('');
   $('list').innerHTML = html || '<p class="empty">Nothing matches.</p>';
 }
 
-$('list').addEventListener('change', e => {
-  if (!e.target.classList.contains('tick')) return;
-  const slip = e.target.closest('.slip'), id = slip.dataset.id;
-  if (e.target.checked) done[id] = 1; else delete done[id];
-  slip.classList.toggle('done', e.target.checked);
-  try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (err) {}
+const queue = new Map(); let busy = false;
+async function flush() {
+  if (busy || !col) return; busy = true;
+  while (queue.size) {
+    const [id, val] = queue.entries().next().value; queue.delete(id);
+    saveEl.textContent = 'Saving…';
+    try { await col.doc(id).set(val); saveEl.textContent = 'All changes saved'; }
+    catch (e) { saveEl.textContent = e && e.code === 'permission_denied' ? 'You can view but not save' : 'Couldn’t save — try again'; }
+  }
+  busy = false;
+}
+function save(it, patch) {
+  const d = dec[it.id] = {...(dec[it.id] || {}), ...patch};
+  queue.set(it.id, {pid: it.pid, kind: 'junction', group: it.g, verdict: d.verdict || '', pada_old: it.pada, gold_old: it.gold,
+    pada_new: d.pada_new ?? it.pada, gold_new: d.gold_new ?? it.gold, note: d.note || '', applied: !!d.applied, updatedAt: Date.now()});
+  flush();
+}
+const find = id => items.find(i => i.id === id);
+
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if (b) {
+    const it = find(b.dataset.id), v = b.dataset.v;
+    sticky.add(it.id);
+    save(it, {verdict: dec[it.id]?.verdict === v ? '' : v});
+    render();
+    return;
+  }
+  const s = e.target.closest('button[data-save]');
+  if (s) {
+    const inp = $(s.dataset.save);
+    save(find(inp.dataset.id), {[inp.dataset.f]: inp.value});
+    s.textContent = 'Saved ✓'; setTimeout(() => { s.textContent = 'Save'; }, 1500);
+  }
 });
-for (const id of ['fg', 'fp', 'fd']) $(id).addEventListener('change', render);
+$('list').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.dataset?.f) return;
+  e.preventDefault(); save(find(e.target.dataset.id), {[e.target.dataset.f]: e.target.value});
+});
+$('list').addEventListener('change', e => {
+  const t = e.target; if (t.dataset?.f) save(find(t.dataset.id), {[t.dataset.f]: t.value});
+});
+for (const id of ['fg', 'fp', 'fs']) $(id).addEventListener('change', () => { sticky.clear(); render(); });
+
+async function connect() {
+  const timer = setTimeout(() => { if (!col) { saveEl.textContent = 'Not connected'; $('off').hidden = false; } }, 10000);
+  const db = window.claude ? await window.claude.use('db') : null;
+  if (!db) { clearTimeout(timer); saveEl.textContent = 'Not connected'; $('off').hidden = false; return; }
+  col = db.collection('decisions');
+  col.onSnapshot(snap => {
+    clearTimeout(timer);
+    for (const d of snap.docs) { const v = d.data(); if (v) dec[d.id] = v; }
+    if (!snap.metadata.hasPendingWrites) saveEl.textContent = snap.empty ? 'Decisions save as you click' : 'All changes saved';
+    if (!document.activeElement || document.activeElement.tagName !== 'INPUT') render();
+  }, () => { clearTimeout(timer); saveEl.textContent = 'Couldn’t load saved decisions'; });
+}
 
 fetch('items.json').then(r => r.json()).then(d => {
   items = d.items.map(it => ({...it, g: it.kind + '|' + it.sub, pr: it.ref.split('.').slice(0, 2).join('.')}));
@@ -138,6 +213,7 @@ fetch('items.json').then(r => r.json()).then(d => {
   const prs = [...new Set(items.map(it => it.pr))];
   $('fp').innerHTML = '<option value="">All praśnas</option>' + prs.map(p => `<option>${esc(p)}</option>`).join('');
   render();
+  connect();
 }).catch(() => { $('list').innerHTML = '<p class="empty">The list could not be loaded.</p>'; });
 }
 </script>

@@ -1,6 +1,7 @@
 """Apply review decisions (exported from the review page's db) to the sources.
 
-Usage: apply_decisions.py DECISIONS.jsonl
+Usage: apply_decisions.py DECISIONS.jsonl [ITEMS.json]   (ITEMS: the page's items, for context;
+       default kandas-pada/review/items.json, the junction check's is kandas-pada/junctions/items.json)
   each line: {"id": ..., "data": {pid, verdict, pada_old, pada_new, gold_old, gold_new, note, applied}}
 fix-pada / fix-both  -> edits of the pada text in kandas-pada/TaittiriyaSamhita-pada.tsv (the only pada source)
 fix-gold / fix-both  -> edit of the panchashat block in kandas/TaittiriyaSamhita-Kandas.R0.tex,
@@ -88,11 +89,11 @@ def regenerate_gold():
     subprocess.run(['bash', 'splitPrashnas.sh'], cwd=T.KANDAS, check=True, stdout=subprocess.DEVNULL)
 
 
-def main(path):
+def main(path, items_path=None):
     global CTX
     try:
         CTX = {i['id']: i.get('before', '') for i in
-               json.load(open(os.path.join(T.ROOT, 'kandas-pada', 'review', 'items.json'), encoding='utf-8'))['items']}
+               json.load(open(items_path or os.path.join(T.ROOT, 'kandas-pada', 'review', 'items.json'), encoding='utf-8'))['items']}
     except OSError:
         CTX = {}
     pada, _, _ = T.load_pada()
@@ -130,4 +131,4 @@ def main(path):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
