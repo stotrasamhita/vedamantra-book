@@ -185,6 +185,8 @@ def load_gold():
                 continue
             if cur is None:
                 continue
+            if line.startswith('%'):
+                continue          # a TeX comment (a note on the text, as after 5.5.1.3)
             if not line.strip() or line.startswith('{') or re.match(r'\\[a-zA-Z]', line):
                 if out[cur]['lines'] and not line.strip():
                     cur = None
