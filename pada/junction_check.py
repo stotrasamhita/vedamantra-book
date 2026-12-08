@@ -65,7 +65,7 @@ def check(pids, pada, gold, refs):
     def pid_at(pos):
         return pids[next((j for j, b in enumerate(bounds) if pos < b), len(pids) - 1)]
 
-    def add(kind, why, pos_from, pos_to, toks, sub='', edit=None):
+    def add(kind, why, pos_from, pos_to, toks, sub='', edit=None, more=()):
         """edit = (pos, length, replacement) in gslp: the intended correction, shown as gold_sug."""
         s, _ = word_at(gslp, pos_from)
         _, e = word_at(gslp, max(pos_from, pos_to - 1))
@@ -76,7 +76,8 @@ def check(pids, pada, gold, refs):
             p, n, rep = edit
             sug = to_dev(gslp[s:p] + rep + gslp[p + n:e])
         out.append(dict(kind=kind, sub=sub, pid=q, ref=refs[q], why=why, gold=word, gold_sug=sug,
-                        before=before, after=after, pada=' । '.join(toks)))
+                        before=before, after=after, pada=' । '.join(list(toks) + list(more)),
+                        id_pada=' । '.join(toks)))
 
     def after_marks(p):
         while p < len(gslp) and gslp[p] in MARKS:
@@ -140,6 +141,15 @@ def check(pids, pada, gold, refs):
             n = m.group(0).count("'") if m else 0
             L = len(m.group(0)) if m else 0
             want = 1 if b[0] == 'a' else 2
+            # the upasarga आ: show the next pada too; when that one's अ is lost as well, three words
+            # have merged and the saṃhitā writes ऽऽऽ (योनि॑मि॒हाऽऽऽस॑दः = इह + आ + असदः)
+            c = next((x for x in pv[i + 2:i + 3] if x[2] != b[2]), None)
+            more = ()
+            if strip(b[3]) == 'A' and c is not None:
+                if c[6] not in toks:
+                    more = (c[6],)
+                if c[0] == 'a' and g_of.get(i + 2) is None and not head_cons(c[3]):
+                    want = 3
             # an avagraha between anudāttas carries ॒: the written vowels on both sides are anudātta
             # (राष्ट्रे॒ऽ॒स्मि॒न्, सो॒ऽ॒स्मि॒ताम्); otherwise it is bare (हा॒ऽऽत्मान॑म्, नाके॒ऽग्निः)
             anu = '_' in gv[k][3] and k + 1 < len(gv) and '_' in gv[k + 1][3]
@@ -150,13 +160,13 @@ def check(pids, pada, gold, refs):
             # the rule as practised: ऽ after ए/ओ and after आ; ऽऽ for a lost आ; a short अ + अ is not marked
             first = 'ए/ओ' if how == 'after ए/ओ' else ('अ' if a[0] == 'a' else 'आ')
             STATS[(f'{first} + {to_dev(b[0])}', n)] += 1
-            exp = 'ऽ' if want == 1 else 'ऽऽ'
+            exp = 'ऽ' * want
             if first == 'अ' and want == 1:
                 if n:
                     add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & short अ + अ, which is usually left '
                         f'unmarked (ध॒र्मा॑ऽसि against प्रार्प॑यतु), has {"ऽ" * n}', gv[k][2], nxt, toks,
                         'ऽ on short अ + अ', (gv[k][2] + 1 + m.start(), L, ''))
-            elif n == 0 or (want == 1 and n not in (1, 3)) or (want == 2 and n < 2):   # ऽऽऽ: three words merged (योनि॑मि॒हाऽऽऽस॑दः)
+            elif n == 0 or (want == 1 and n not in (1, 3)) or (want == 2 and n < 2) or (want == 3 and n != 3):   # ऽऽऽ: three words merged (योनि॑मि॒हाऽऽऽस॑दः)
                 if n:
                     sub = 'ऽ count'
                 elif strip(a[3]) == 'A':
@@ -191,7 +201,7 @@ def check(pids, pada, gold, refs):
                     if not ok:
                         edit = None
                 add('avagraha', f'pada {to_dev(a[3])} + {to_dev(b[3])} & the initial {to_dev(b[0])} is lost; '
-                    f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub, edit)
+                    f'expected {exp}, the saṃhitā has {"none" if not n else "ऽ" * n}', gv[k][2], nxt, toks, sub, edit, more)
             elif n:
                 has = '_' in m.group(0)
                 if anu != has:
@@ -217,6 +227,8 @@ def check(pids, pada, gold, refs):
         # starts with अ/आ and goes on with the letter that follows the ऽ
         nxt_ch = strip(gslp[m.end():m.end() + 3]).lstrip()[:1]
         near = [x for x in (i1, i2) if x is not None]
+        if n == 2 and any(strip(pv[x][3]) == 'A' for x in near):
+            continue      # the upasarga आ before a consonant: ऽऽ as practised (प्रत्याऽऽत॑नुष्व, तदाऽऽशा᳚स्ते)
         if near and nxt_ch:
             wn = {pv[x][2] for x in range(max(0, min(near) - 6), min(len(pv), max(near) + 7))}
             heads = {strip(pv[x][3]) for x in range(len(pv)) if pv[x][2] in wn}
@@ -258,7 +270,7 @@ def main():
     for pids in anus.values():
         items += check(pids, pada, gold, refs)
     for it in items:
-        it['id'] = f"{it['kind']}-{it['pid']}-" + hashlib.sha1((it['gold'] + '|' + it['pada'] + '|' + it['sub']).encode()).hexdigest()[:10]
+        it['id'] = f"{it['kind']}-{it['pid']}-" + hashlib.sha1((it['gold'] + '|' + it.pop('id_pada') + '|' + it['sub']).encode()).hexdigest()[:10]   # the third pada shown for the upasarga आ is not hashed: ids stay as they were
     seen = Counter()
     for it in items:                       # the same word twice in a panchāśat: number the repeats
         seen[it['id']] += 1
