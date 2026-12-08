@@ -223,6 +223,10 @@ def check(pids, pada, gold, refs):
             if pv[i][6] not in toks:
                 toks.append(pv[i][6])
         n = m.group(0).count("'")
+        if gslp[m.start() - 1:m.start()] == ')' and gslp[m.end():m.end() + 1] == 'H':
+            # kept on purpose: का॒र्या(३)ऽः. A visarga straight after the pluta mark (३) has no letter
+            # to sit on and renders with a dotted circle; the ऽ carries it. Nothing is elided.
+            continue
         # the alignment can miss a lost अ/आ (स्वाहा॒ऽग्नये॑, ओजो॑ऽसि): explained if a pada word nearby
         # starts with अ/आ and goes on with the letter that follows the ऽ
         nxt_ch = strip(gslp[m.end():m.end() + 3]).lstrip()[:1]
