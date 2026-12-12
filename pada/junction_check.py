@@ -19,7 +19,8 @@ from translit import to_dev, to_slp
 
 MARKS = '^_"'
 VOW = AC.VOWELS
-NASAL_OK = 'M#$!'                   # anusvāra, ꣳ, ꣴ, and ँ (ए॒वैनाँ᳚ल्लो॒केभ्यः: the nasal ल्ल is right)
+NASAL_OK = 'M#$'                    # anusvāra, ꣳ, ꣴ.  Not ँ: ँल्ल is right only after न् (ए॒ना॒न् → ए॒वैनाँ᳚ल्लो॒के);
+                                    # after म् it is ं (ए॒ना॒म् → ए॒वैनां᳚ लो॒केभ्यः, 6.2.10.1; user, 2026-12-12)
 STOP_CLASS = {**{c: 'k' for c in 'kKgGN'}, **{c: 'c' for c in 'cCjJY'}, **{c: 'ṭ' for c in 'wWqQR'},
               **{c: 't' for c in 'tTdDn'}, **{c: 'p' for c in 'pPbBm'}, **{c: 'y' for c in 'yrlv'},
               **{c: 'ś' for c in 'Szsh'}}
