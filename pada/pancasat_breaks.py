@@ -8,8 +8,10 @@ its sandhi form (तस्मा᳚-~ | च्च॒रुः is written तस�
 The hyphen goes only where the end is no longer the pada word: it is dropped only when the end
 is spelled as in the pada, or with त् → द् (रिष्या॒द्~ | यद्वा॒, अ॒स्मिन्न्~ | अना॑तुरम्); a visarga
 turned र्/स्/श्, त् turned न्/थ्/च्/ज्, न् turned ञ्, प् turned फ् keep it (स्फ्यश्-~ | च॑).
-A visarga turned श् is the exception: it opens the next pañcāśat (य-~ | श्च॑र्षणीः, स्फ्य-~ | श्च॑).
-Flags: an end in श् from a visarga; an end whose hyphen breaks the rule above.
+A visarga turned श् or स् is the exception: it opens the next pañcāśat (य-~ | श्च॑र्षणीः, अ॒ग्ने-~ |
+स्तेज॑सा). A visarga turned र् stays at the end (चक्षु॑र्-~ | दृꣳह): carried over it would become
+the small mark on top of the next letter (the editor, 2026-12-13). ट् → ड् counts as the pada word,
+like त् → द्. Flags: an end in श्/स्/ष् from a visarga; an end whose hyphen breaks the rule above.
 Usage: python3 pada/pancasat_breaks.py [--apply]     (lists what it would change; --apply writes R0)
 """
 import os
@@ -39,7 +41,7 @@ for m in re.finditer(r'(\S+)-~\(([०-९]+)\)\\ip(\r\n(?:[^\r\n]*\r\n)*?%(\d+\.
     need=tailcount(w)
     if not need or not re.match('[क-ह]['+SV+']*्',first) or re.search('्['+SV+']*$',end): continue
     fin=re.sub('['+SV+']','',w); fin='ः' if fin.endswith('ः') else re.search('([क-ह])्$',fin).group(1)
-    OK={'त':'तदनचजलड','द':'तदनचजलड','न':'नञणं','ः':'सषर','म':'मं','ट':'टडण','क':'कगङ','प':'पबम'}.get(fin,fin)
+    OK={'त':'तदनचजलड','द':'तदनचजलड','न':'नञणं','ः':'र','म':'मं','ट':'टडण','क':'कगङ','प':'पबम'}.get(fin,fin)
     if first[0] not in OK: continue
     if lastvowel(end)!=lastvowel(w): continue          # the break is inside another word
     moved=''; rest=first
@@ -100,8 +102,8 @@ if sys.argv[1:]!=['--apply']:
         has='hyphen' if e.endswith('-') else 'no hyphen'
         rows.append((refs.get(prev,prev),e,nx.group(2),last.get(prev,''),pf,ef,want,has,m.start()))
     bad=[r for r in rows if r[6]!=r[7]]
-    sh=[r for r in rows if r[5].endswith('श्') and r[4]=='ः']
-    for r in sh: print(f'{r[0]:8} श् at the end (it opens the next pañcāśat) | {r[1][-18:]} | {r[2][:12]}')
-    print(len(rows),'consonant-final ends;',len(bad),'with the hyphen against the rule;',len(sh),'ending in श्')
+    sh=[r for r in rows if re.search('[शसष]्$',r[5]) and r[4]=='ः']
+    for r in sh: print(f'{r[0]:8} sibilant from a visarga at the end (it opens the next pañcāśat) | {r[1][-18:]} | {r[2][:12]}')
+    print(len(rows),'consonant-final ends;',len(bad),'with the hyphen against the rule;',len(sh),'ending in a sibilant from a visarga')
     for r in bad: print(f'{r[0]:8} now {r[7]:9} → {r[6]:9} | {r[1][-18:]} | {r[2][:12]} || pada {r[3]}  ({r[4]} vs {r[5]})')
 
