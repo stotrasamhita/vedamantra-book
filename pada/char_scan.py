@@ -4,7 +4,7 @@ Finds what the pada checks miss, e.g. text the pada does not cover (repeated pas
 or a mark that slipped beside a \\mbox{}:
   a svara or vowel sign with no letter before it (लो॒कयोर्॑\\mbox{}॑ध्नुवन्ति: ऋ lost),
   doubled or clashing svaras, a vowel sign after a vowel sign or a vowel,
-  ँ anywhere but before ल् or a pluta (त्रील्लँ॒लामा॒ना for त्रीँल्ल॒लामा॒ना; तस्यैँ for तस्यै॒),
+  ँ anywhere but before ल्, a pluta, or on a nasal य्ँ/व्ँ (त्रील्लँ॒लामा॒ना for त्रीँल्ल॒लामा॒ना; तस्यैँ for तस्यै॒),
   Latin letters or ASCII digits inside Devanagari, a daṇḍa glued between letters,
   and any character outside the expected set.
 Usage: python3 pada/char_scan.py [file ...]   (default: R0; prints only counts when all is clean)
@@ -21,7 +21,7 @@ PATS = {
     'mark with no letter before it': r'(?:^|[\s{}\[\]~(-])[ािीुूृेैोौंः्॒॑᳚ँ]',
     'virāma then a vowel sign': '्[' + MATRA + 'ंः]',
     'anusvāra/visarga then a vowel sign': '[ंः][॒॑᳚]*[' + MATRA + '्]',
-    'ँ not before ल् or a pluta': r'ँ(?![॒॑᳚]*(ल्|\())',
+    'ँ not before ल् or a pluta': r'(?<![यव]्)ँ(?![॒॑᳚]*(ल्|\())',    # य्ँय, व्ँव: a nasal य/व (ताञ्छ॒य्ँय्व॑न्त॒)
     'Latin inside Devanagari': r'[ऀ-ॿ][A-Za-z]|[A-Za-z][ऀ-ॿ]',
     'ASCII digit inside Devanagari': r'[ऀ-ॿ][0-9]|[0-9][ऀ-ॿ]',
     'daṇḍa glued between letters': r'[क-ह][॒॑᳚]*।[क-ह]',
