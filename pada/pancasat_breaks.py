@@ -113,3 +113,27 @@ if sys.argv[1:]!=['--apply']:
     print(len(rows),'consonant-final ends;',len(bad),'with the hyphen against the rule;',len(sh),'ending in a sibilant from a visarga;',len(nn),'with a joined न् at the end')
     for r in bad: print(f'{r[0]:8} now {r[7]:9} → {r[6]:9} | {r[1][-18:]} | {r[2][:12]} || pada {r[3]}  ({r[4]} vs {r[5]})')
 
+
+    # vowel-final ends (the editor, 2026-12-13): an end that is not the pada word is marked: `-` where the
+    # saṃhitā joins the words (नो॒- | ऽद्य), `~-` where it keeps a space (रु॒द्रो~- | वै, वा~- | ए॒ष).
+    def nrm(s): return re.sub(SV+r'|\\mbox\{\}|\\-|[{}\\]','',s)
+    vrows=[]
+    for m in re.finditer(r'(\S+?)(~-|-)?~\(([०-९]+)\)\\ip',t):
+        e,mark=m.group(1),m.group(2) or ''
+        if re.search('[।॥]$',e): continue
+        nx=re.search(r'%(\d+\.\d+\.\d+\.\d+)\n(\S+)',t[m.end():m.end()+300])
+        if not nx: continue
+        pid=nx.group(1); k,p,a,n=map(int,pid.split('.'))
+        if n==1: continue
+        prev=f'{k}.{p}.{a}.{n-1}'; tok=last.get(prev,'')
+        pw=nrm(tok.split(' ')[-1].replace('-','')) if ' ' in tok else nrm(tok)
+        ew=re.split('ऽ',nrm(e).split(' ')[-1])[-1]; nx2=nrm(nx.group(2))
+        if not ew or ew.endswith('्') or ew.endswith('ः'): continue
+        changed=(pw.endswith('ः') and not ew.endswith('ं')) or (pw.endswith('ै') and ew.endswith('ा')) \
+                or (pw.endswith('े') and len(pw)>1 and ew.endswith(pw[-2]))
+        if nx2.startswith('ऽ'): want='-' if changed or mark else ''
+        elif changed: want='~-' if mark!='-' or nx2[:1] in 'अआइईउऊऋएऐओऔ' else '-'
+        else: continue
+        if mark!=want: vrows.append((refs.get(prev,prev),e,mark,want,nx.group(2)))
+    for r in vrows: print(f'{r[0]:8} vowel end marked {r[2] or "nothing"!r} → {r[3]!r} | {r[1][-16:]} | {r[4][:12]}')
+    print(len(vrows),'vowel-final ends marked against the rule')
