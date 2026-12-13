@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-13 17:19",
+"generated": "2026-12-13 17:22",
 "stats": [
 [
 "अ + अ",
@@ -38,32 +38,6 @@
 ]
 ],
 "items": [
-{
-"kind": "avagraha",
-"sub": "anudātta on ऽ",
-"pid": "6.1.1.7",
-"ref": "6.1.7",
-"why": "pada सः + अ॒पः & the ऽ stands between anudāttas (the syllables on both sides carry ॒), so it carries ॒",
-"gold": "वृ॒त्रम॑ह॒न्थ्सो᳚(१॒)ऽपो᳚(१॒)ऽभ्य॑म्रियत॒",
-"gold_sug": "वृ॒त्रम॑ह॒न्थ्सो᳚(१॒)ऽ॒पो᳚(१॒)ऽभ्य॑म्रियत॒",
-"before": "मित्र॒त्वाये- न्द्रो॑",
-"after": "तासां॒ यन्मेध्यं॑",
-"pada": "सः । अ॒पः",
-"id": "avagraha-6.1.1.7-225fa9938b"
-},
-{
-"kind": "avagraha",
-"sub": "anudātta on ऽ",
-"pid": "6.4.2.3",
-"ref": "6.4.8",
-"why": "pada सः + अ॒पः & the ऽ stands between anudāttas (the syllables on both sides carry ॒), so it carries ॒",
-"gold": "वृ॒त्रम॑ह॒न्थ्सो᳚(१॒)ऽपो᳚(१॒)ऽभ्य॑म्रियत॒",
-"gold_sug": "वृ॒त्रम॑ह॒न्थ्सो᳚(१॒)ऽ॒पो᳚(१॒)ऽभ्य॑म्रियत॒",
-"before": "प्रति॒रुध्यै॒वास्मै॑ प॒शून्गृ॑ह्णा॒तीन्द्रः॑",
-"after": "तासां॒ यन्मेध्यं॑",
-"pada": "सः । अ॒पः",
-"id": "avagraha-6.4.2.3-225fa9938b"
-},
 {
 "kind": "avagraha",
 "sub": "ऽ with nothing lost",

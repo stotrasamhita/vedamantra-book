@@ -25,7 +25,10 @@ STOP_CLASS = {**{c: 'k' for c in 'kKgGN'}, **{c: 'c' for c in 'cCjJY'}, **{c: '�
               **{c: 't' for c in 'tTdDn'}, **{c: 'p' for c in 'pPbBm'}, **{c: 'y' for c in 'yrlv'},
               **{c: 'ś' for c in 'Szsh'}}
 STATS = Counter()
-AV = "(?:'[_^\"]*)+"                 # an avagraha run, with any svara marks
+AV = "(?:'[_^\"]*)+"
+# cards the editor has seen and kept as they are
+ACCEPTED = {('6.1.1.7', 'anudātta on ऽ'),    # सो᳚(१॒)ऽपो᳚(१॒)ऽभ्य॑म्रियत: leave as is (user, 2026-12-08)
+            ('6.4.2.3', 'anudātta on ऽ')}    # the same words again (user, 2026-12-13)                 # an avagraha run, with any svara marks
 OUT = os.path.join(T.ROOT, 'kandas-pada', 'junctions', 'items.json')
 
 
@@ -68,6 +71,8 @@ def check(pids, pada, gold, refs):
 
     def add(kind, why, pos_from, pos_to, toks, sub='', edit=None, more=()):
         """edit = (pos, length, replacement) in gslp: the intended correction, shown as gold_sug."""
+        if (pid_at(pos_from), sub) in ACCEPTED:
+            return
         s, _ = word_at(gslp, pos_from)
         _, e = word_at(gslp, max(pos_from, pos_to - 1))
         q = pid_at(pos_from)
