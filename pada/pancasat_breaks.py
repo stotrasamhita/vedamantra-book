@@ -2,8 +2,14 @@
 
 A break that falls inside a saṃhitā word is written X-~(n) and the next pañcāśat goes on from
 there. A half consonant made by the sandhi may open the next pañcāśat (करो॒-~ | त्यनु॑: ति + अ →
-त्य). The final consonant of the pada word that ends the pañcāśat may not: तस्मा᳚-~ | च्च॒रुः is
-written तस्मा᳚च्~ | च॒रुः (its sandhi form, no hyphen), अ॒स्मि-~ | न्नना॑तुरम् is अ॒स्मिन्न्~ | अना॑तुरम्.
+त्य). The final consonant of the pada word that ends the pañcāśat may not: it stays at the end, in
+its sandhi form (तस्मा᳚-~ | च्च॒रुः is written तस्मा᳚च्-~ | च॒रुः).
+
+The hyphen goes only where the end is no longer the pada word: it is dropped only when the end
+is spelled as in the pada, or with त् → द् (रिष्या॒द्~ | यद्वा॒, अ॒स्मिन्न्~ | अना॑तुरम्); a visarga
+turned र्/स्/श्, त् turned न्/थ्/च्/ज्, न् turned ञ्, प् turned फ् keep it (स्फ्यश्-~ | च॑).
+A visarga turned श् is the exception: it opens the next pañcāśat (य-~ | श्च॑र्षणीः, स्फ्य-~ | श्च॑).
+Flags: an end in श् from a visarga; an end whose hyphen breaks the rule above.
 Usage: python3 pada/pancasat_breaks.py [--apply]     (lists what it would change; --apply writes R0)
 """
 import os
@@ -33,7 +39,7 @@ for m in re.finditer(r'(\S+)-~\(([०-९]+)\)\\ip(\r\n(?:[^\r\n]*\r\n)*?%(\d+\.
     need=tailcount(w)
     if not need or not re.match('[क-ह]['+SV+']*्',first) or re.search('्['+SV+']*$',end): continue
     fin=re.sub('['+SV+']','',w); fin='ः' if fin.endswith('ः') else re.search('([क-ह])्$',fin).group(1)
-    OK={'त':'तदनचजलड','द':'तदनचजलड','न':'नञणं','ः':'सशषर','म':'मं','ट':'टडण','क':'कगङ','प':'पबम'}.get(fin,fin)
+    OK={'त':'तदनचजलड','द':'तदनचजलड','न':'नञणं','ः':'सषर','म':'मं','ट':'टडण','क':'कगङ','प':'पबम'}.get(fin,fin)
     if first[0] not in OK: continue
     if lastvowel(end)!=lastvowel(w): continue          # the break is inside another word
     moved=''; rest=first
@@ -41,10 +47,61 @@ for m in re.finditer(r'(\S+)-~\(([०-९]+)\)\\ip(\r\n(?:[^\r\n]*\r\n)*?%(\d+\.
         moved+=mm.group(1)+'्'+mm.group(2)+mm.group(3); rest=rest[mm.end():]; need-=1
     if need and moved and (mm:=re.match('([क-ह])(['+''.join(MATRA)+']?)',rest)) and mm.group(1)==moved[-2]:
         moved+=mm.group(1)+'्'; v=mm.group(2); rest=(MATRA[v] if v else 'अ')+rest[mm.end():]; need-=1
-    new_end,new_first=end+moved,rest
+    # the hyphen stays unless the end is the pada word as it is, or with त् → द्
+    same = moved[:1] == fin or (fin == 'त' and moved[:1] == 'द')
+    new_end,new_first=end+moved+('' if same else '-'),rest
     edits.append((m.start(),m.end(),f'{new_end}~({num})\\ip{mid}{new_first}',prev,f'{end}- | {first}',f'{new_end} | {new_first}'))
 for e in edits: print(e[3],'  ',e[4][-30:],'  →  ',e[5][-34:])
 print(len(edits))
 if sys.argv[1:]==['--apply']:
     for s,e_,rep,*_ in sorted(edits,reverse=True): b=b[:s]+rep+b[e_:]
     open(p,'wb').write(b.encode())
+
+# ---- checks ----
+if sys.argv[1:]!=['--apply']:
+    sys.path.insert(0, 'pada'); import tsdata as T
+    pada,_,_=T.load_pada(); refs=T.prashna_refs(pada)
+    SV='[॒॑᳚]'
+    last={}
+    for l in open('kandas-pada/TaittiriyaSamhita-pada.tsv',encoding='utf-8'):
+        f=l.rstrip('\n').split('\t')
+        if len(f)<2 or not re.match(r'\d',f[0]): continue
+        toks=[x.strip() for x in re.split(r'\s*।\s*',re.sub(r'\[.*?\]|॥','',f[1])) if x.strip() and not re.fullmatch(r'[\dA-Z]+',x.strip())]
+        last[f[0]]=toks[-1]
+    def pada_final(tok):
+        """the pada word's final, as consonant(s) with virāma or ः; '' when it ends in a vowel"""
+        w=tok.split(' ')[-1].replace('-','') if ' ' in tok else tok
+        w=re.sub(SV,'',w)
+        if ' ' not in tok and re.search('(इ|ि)ति$',w):        # निरिति = निः इति, उदिति = उत्, समिति = सम्
+            b=w[:-3] if w.endswith('इति') else w[:-3]+'्'
+            if b.endswith('र्'): return 'ः'
+            if b.endswith('्'): return b[-2:].replace('द्','त्')
+            if b.endswith('र'): return 'ः'
+            if b.endswith('द'): return 'त्'
+            return '?'+b[-2:]
+        if w.endswith('ः'): return 'ः'
+        m=re.search('((?:[क-ह]्)+)$',w); return m.group(1) if m else ''
+    def end_final(e):
+        e=re.sub(SV+r'|\\mbox\{\}','',e).rstrip('-')
+        m=re.search('((?:[क-ह]्)+)$',e); return m.group(1) if m else ''
+    t=open('kandas/TaittiriyaSamhita-Kandas.R0.tex',encoding='utf-8').read().replace('\r','')
+    rows=[]
+    for m in re.finditer(r'(\S+)~\(([०-९]+)\)\\ip',t):
+        e=m.group(1); ef=end_final(e)
+        if not ef: continue
+        nx=re.search(r'%(\d+\.\d+\.\d+\.\d+)\n(\S+)',t[m.end():m.end()+300])
+        if not nx: continue
+        pid=nx.group(1); k,p,a,n=map(int,pid.split('.'))
+        prev=f'{k}.{p}.{a}.{n-1}' if n>1 else max((x for x in last if x.startswith(f'{k}.{p}.{a-1}.')),key=lambda s:int(s.split('.')[-1]),default=None)
+        pf=pada_final(last.get(prev,''))
+        pf=pf.replace('न्न्','न्'); ef=ef.replace('न्न्','न्')                       # the pada writes अ॒स्मि॒न्न्: the word is अस्मिन्
+        same = ef==pf or (pf=='त्' and ef=='द्') or (pf=='ट्' and ef=='ड्')
+        want='no hyphen' if same else 'hyphen'
+        has='hyphen' if e.endswith('-') else 'no hyphen'
+        rows.append((refs.get(prev,prev),e,nx.group(2),last.get(prev,''),pf,ef,want,has,m.start()))
+    bad=[r for r in rows if r[6]!=r[7]]
+    sh=[r for r in rows if r[5].endswith('श्') and r[4]=='ः']
+    for r in sh: print(f'{r[0]:8} श् at the end (it opens the next pañcāśat) | {r[1][-18:]} | {r[2][:12]}')
+    print(len(rows),'consonant-final ends;',len(bad),'with the hyphen against the rule;',len(sh),'ending in श्')
+    for r in bad: print(f'{r[0]:8} now {r[7]:9} → {r[6]:9} | {r[1][-18:]} | {r[2][:12]} || pada {r[3]}  ({r[4]} vs {r[5]})')
+
