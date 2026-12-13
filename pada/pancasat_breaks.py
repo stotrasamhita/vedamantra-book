@@ -41,7 +41,7 @@ for m in re.finditer(r'(\S+)-~\(([०-९]+)\)\\ip(\r\n(?:[^\r\n]*\r\n)*?%(\d+\.
     need=tailcount(w)
     if not need or not re.match('[क-ह]['+SV+']*्',first) or re.search('्['+SV+']*$',end): continue
     fin=re.sub('['+SV+']','',w); fin='ः' if fin.endswith('ः') else re.search('([क-ह])्$',fin).group(1)
-    OK={'त':'तदनचजलड','द':'तदनचजलड','न':'नञणं','ः':'र','म':'मं','ट':'टडण','क':'कगङ','प':'पबम'}.get(fin,fin)
+    OK={'त':'तदनचजलड','द':'तदनचजलड','न':'','ः':'र','म':'मं','ट':'टडण','क':'कगङ','प':'पबम'}.get(fin,fin)
     if first[0] not in OK: continue
     if lastvowel(end)!=lastvowel(w): continue          # the break is inside another word
     moved=''; rest=first
