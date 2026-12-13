@@ -7,9 +7,10 @@ or a mark that slipped beside a \\mbox{}:
   ँ anywhere but before ल् or a pluta (त्रील्लँ॒लामा॒ना for त्रीँल्ल॒लामा॒ना; तस्यैँ for तस्यै॒),
   Latin letters or ASCII digits inside Devanagari, a daṇḍa glued between letters,
   and any character outside the expected set.
-Usage: python3 pada/char_scan.py       (prints nothing but counts when all is clean)
+Usage: python3 pada/char_scan.py [file ...]   (default: R0; prints only counts when all is clean)
+       python3 pada/char_scan.py ashtakas/*.tex aranyakas/*.tex
 """
-import os, re, collections, unicodedata
+import os, re, sys, collections, unicodedata
 
 R0 = os.path.join(os.path.dirname(__file__), '..', 'kandas', 'TaittiriyaSamhita-Kandas.R0.tex')
 MATRA = 'ािीुूृॄॢेैोौ'
@@ -28,21 +29,29 @@ PATS = {
 EXPECTED = set(chr(c) for c in range(0x0900, 0x0980)) | set('᳚ꣳꣴ‍‌–—’‘“”') | set(map(chr, range(32, 127))) | {'\n', '\t'}
 
 
-def main():
-    raw = open(R0, encoding='utf-8').read().replace('\r', '')
-    text = re.sub(r'%[^\n]*', lambda m: ' ' * len(m.group()), raw)      # comments out, positions kept
+def scan(path):
+    raw = open(path, encoding='utf-8').read().replace('\r', '')
+    text = re.sub(r'(?<!\\)%[^\n]*', lambda m: ' ' * len(m.group()), raw)      # comments out, positions kept
+    text = re.sub(r'\\[A-Za-z]+', lambda m: ' ' * len(m.group()), text)      # TeX control words (\ip॥) too
     bad = 0
     for name, p in PATS.items():
         ms = list(re.finditer(p, text, re.M))
         bad += len(ms)
-        print('%s: %d' % (name, len(ms)))
+        if ms or path == R0:
+            print('%s: %d' % (name, len(ms)))
         for m in ms[:20]:
-            print('   line %d  %s' % (text.count('\n', 0, m.start()) + 1, text[max(0, m.start() - 20):m.end() + 12].replace('\n', '¶')))
+            print('   %s:%d  %s' % (os.path.basename(path), text.count('\n', 0, m.start()) + 1,
+                                   text[max(0, m.start() - 20):m.end() + 12].replace('\n', '¶')))
     odd = collections.Counter(c for c in text if c not in EXPECTED)
     for c, n in odd.most_common():
         bad += n
-        print('unexpected %s U+%04X %s: %d' % (c, ord(c), unicodedata.name(c, '?'), n))
+        where = [text.count('\n', 0, i) + 1 for i, x in enumerate(text) if x == c][:5]
+        print('unexpected %s U+%04X %s: %d  (%s lines %s)' % (c, ord(c), unicodedata.name(c, '?'), n, os.path.basename(path), where))
     return bad
+
+
+def main():
+    return sum(scan(p) for p in (sys.argv[1:] or [R0]))
 
 
 if __name__ == '__main__':
