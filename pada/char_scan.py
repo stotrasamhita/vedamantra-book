@@ -21,7 +21,7 @@ PATS = {
     'mark with no letter before it': r'(?:^|[\s{}\[\]~(-])[ािीुूृेैोौंः्॒॑᳚ँ]',
     'virāma then a vowel sign': '्[' + MATRA + 'ंः]',
     'anusvāra/visarga then a vowel sign': '[ंः][॒॑᳚]*[' + MATRA + '्]',
-    'ँ not before ल् or a pluta': r'ँ(?![॒॑᳚]*(ल्|य्य|व्व|\())',    # ँ in the anusvāra's place before a doubled य/व (ताञ्छँ॒य्य्व॑न्त॒)
+    'ँ not before ल् or a pluta': r'ँ(?![॒॑᳚]*(ल्|य्य|व्व|\(|-~\([०-९]+\)\s*ल्ल))',    # ँ in the anusvāra's place before a doubled य/व (ताञ्छँ॒य्य्व॑न्त॒), or at a pañcāśat end before ल्ल
     'Latin inside Devanagari': r'[ऀ-ॿ][A-Za-z]|[A-Za-z][ऀ-ॿ]',
     'ASCII digit inside Devanagari': r'[ऀ-ॿ][0-9]|[0-9][ऀ-ॿ]',
     'daṇḍa glued between letters': r'[क-ह][॒॑᳚]*।[क-ह]',

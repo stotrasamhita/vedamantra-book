@@ -8,6 +8,8 @@ its sandhi form (तस्मा᳚-~ | च्च॒रुः is written तस�
 The hyphen goes only where the end is no longer the pada word: it is dropped only when the end
 is spelled as in the pada, or with त् → द् (रिष्या॒द्~ | यद्वा॒, अ॒स्मिन्न्~ | अना॑तुरम्); a visarga
 turned र्/स्/श्, त् turned न्/थ्/च्/ज्, न् turned ञ्, प् turned फ् keep it (स्फ्यश्-~ | च॑).
+A final न् that the saṃhitā joins to the next word (न्न before a vowel, न्प्र, ँल्ल) also opens the next
+pañcāśat (ता-~ | न्प्रेर॑य, अ॒स्मि-~ | न्नना॑तुरम्); न् kept apart before य/व/ह stays at the end.
 A visarga turned श् or स् is the exception: it opens the next pañcāśat (य-~ | श्च॑र्षणीः, अ॒ग्ने-~ |
 स्तेज॑सा). A visarga turned र् stays at the end (चक्षु॑र्-~ | दृꣳह): carried over it would become
 the small mark on top of the next letter (the editor, 2026-12-13). ट् → ड् counts as the pada word,
@@ -104,6 +106,10 @@ if sys.argv[1:]!=['--apply']:
     bad=[r for r in rows if r[6]!=r[7]]
     sh=[r for r in rows if re.search('[शसष]्$',r[5]) and r[4]=='ः']
     for r in sh: print(f'{r[0]:8} sibilant from a visarga at the end (it opens the next pañcāśat) | {r[1][-18:]} | {r[2][:12]}')
-    print(len(rows),'consonant-final ends;',len(bad),'with the hyphen against the rule;',len(sh),'ending in a sibilant from a visarga')
+    # a final न् the saṃhitā joins to the next word opens the next pañcāśat (ता- | न्प्रेर॑य, अ॒स्मि- | न्नना॑तुरम्,
+    # अ॒स्मिँ- | ल्लो॒के); only न् kept apart (before य, व, ह) stays at the end (the editor, 2026-12-13)
+    nn=[r for r in rows if r[4]!='त्' and r[5].endswith('न्') and (r[5].endswith('न्न्') or re.sub(SV,'',r[2])[:1] not in 'यवह')]
+    for r in nn: print(f'{r[0]:8} न् at the end, joined to the next word (it opens the next pañcāśat) | {r[1][-18:]} | {r[2][:12]}')
+    print(len(rows),'consonant-final ends;',len(bad),'with the hyphen against the rule;',len(sh),'ending in a sibilant from a visarga;',len(nn),'with a joined न् at the end')
     for r in bad: print(f'{r[0]:8} now {r[7]:9} → {r[6]:9} | {r[1][-18:]} | {r[2][:12]} || pada {r[3]}  ({r[4]} vs {r[5]})')
 
