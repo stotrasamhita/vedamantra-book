@@ -16,7 +16,7 @@ def clean(raw):
     t=re.sub(r'\\mbox\{\}|\\-','',t)
     return t
 CHK={
- 'consonant then space then vowel': r'[क-ह]्'+SV+r' +[अ-औ]',
+ 'consonant then space then vowel': r'(?<!\(१\))[क-ह]्'+SV+r' +[अ-औ]',   # after a pluta (स्वा(१)म् अ॒हम्) it stays apart
  'anusvāra then space then vowel': r'ं'+SV+r' +[अ-औ]',
  'avagraha after a space': r'\sऽ',
  'avagraha not after ए/ओ/आ/ऽ': r'[^ेोाआएओऽ॒॑᳚\s)]'+r'ऽ',
