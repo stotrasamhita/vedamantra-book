@@ -98,7 +98,8 @@ if sys.argv[1:]!=['--apply']:
         pid=nx.group(1); k,p,a,n=map(int,pid.split('.'))
         prev=f'{k}.{p}.{a}.{n-1}' if n>1 else max((x for x in last if x.startswith(f'{k}.{p}.{a-1}.')),key=lambda s:int(s.split('.')[-1]),default=None)
         pf=pada_final(last.get(prev,''))
-        pf=pf.replace('न्न्','न्'); ef=ef.replace('न्न्','न्')                       # the pada writes अ॒स्मि॒न्न्: the word is अस्मिन्
+        for d in ('न्न्','ङ्ङ्'):                                                    # the pada writes अ॒स्मि॒न्न्, विष्वङ्ङ्: the word is अस्मिन्, विष्वङ्
+            pf=pf.replace(d,d[:2]); ef=ef.replace(d,d[:2])
         same = ef==pf or (pf=='त्' and ef=='द्') or (pf=='ट्' and ef=='ड्')
         want='no hyphen' if same else 'hyphen'
         has='hyphen' if e.endswith('-') else 'no hyphen'
