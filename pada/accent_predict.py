@@ -34,7 +34,60 @@ def letters(slp):
     return [(m.group(), m.start()) for m in LETTER.finditer(slp)]
 
 
+def _weighted(pl, pvi, gl, gvi, a0, b0):
+    """Alignment of one differing block in which a consonant counts twice: where a vowel and a
+    consonant tie (स्वया॑ ए॒व अ॒स्मै / स्वयै॒वास्मै॑: the आ of या or the व), the consonant wins and
+    the junction vowels line up. Opcodes over the original letter indices (offset a0, b0)."""
+    def expand(L, vi):
+        seq, orig = [], []
+        for k, (c, pos) in enumerate(L):
+            n = 1 if pos in vi else 2
+            seq += [c] * n
+            orig += [k] * n
+        return seq, orig
+    ea, oa = expand(pl, pvi)
+    eb, ob = expand(gl, gvi)
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ea, eb, autojunk=False).get_opcodes():
+        x1 = oa[i1] if i1 < len(oa) else len(pl)
+        x2 = oa[i2 - 1] + 1 if i2 > i1 else x1
+        y1 = ob[j1] if j1 < len(ob) else len(gl)
+        y2 = ob[j2 - 1] + 1 if j2 > j1 else y1
+        if out:                       # a doubled letter split between two blocks: start after the last
+            x1, y1 = max(x1, out[-1][2]), max(y1, out[-1][4])
+            x2, y2 = max(x2, x1), max(y2, y1)
+        if x1 == x2 and y1 == y2:
+            continue
+        if out and out[-1][0] == op:
+            out[-1] = (op, out[-1][1], x2, out[-1][3], y2)
+        else:
+            out.append((op, x1, x2, y1, y2))
+    return [(op, x1 + a0, x2 + a0, y1 + b0, y2 + b0) for op, x1, x2, y1, y2 in out]
+
+
+def _opcodes(pl, pvi, gl, gvi, weighted):
+    """The letter alignment: plain, or with consonants weighted (_weighted) over the whole text."""
+    if weighted:
+        return _weighted(pl, pvi, gl, gvi, 0, 0)
+    a = ''.join(c for c, _ in pl)
+    b = ''.join(c for c, _ in gl)
+    return difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+
+
 def predict(pv, gv, pslp, gslp):
+    """Both alignments; the one whose predicted accents agree with more saṃhitā vowels wins (the
+    plain one on a tie). The weighted one lines up the vowels of double junctions (स्वया॑ ए॒व
+    अ॒स्मै / स्वयै॒वास्मै॑); the plain one keeps long stretches anchored where that misleads."""
+    best = None
+    for weighted in (False, True):
+        r = _predict(pv, gv, pslp, gslp, weighted)
+        score = sum(1 for p, g in zip(r[0], gv) if p is not None and p == g[1])
+        if best is None or score > best[0]:
+            best = (score, r)
+    return best[1]
+
+
+def _predict(pv, gv, pslp, gslp, weighted):
     """pv: pada vowels [(v, acc, wn, slp, mk, pos)], gv: gold vowels [(v, acc, pos, mk)];
     pslp/gslp: the texts they index.  Letters are aligned; vowels of each aligned block are
     mapped, and sandhi accent rules applied.  Returns (pred, why, src) aligned to gv."""
@@ -46,9 +99,8 @@ def predict(pv, gv, pslp, gslp):
     pred = [None] * len(gv)
     why = [''] * len(gv)
     src = [None] * len(gv)
-    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     carry = None
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
+    for op, i1, i2, j1, j2 in _opcodes(pl, pvi, gl, gvi, weighted):
         PI = [pvi[pl[i][1]] for i in range(i1, i2) if pl[i][1] in pvi]
         GI = [gvi[gl[j][1]] for j in range(j1, j2) if gl[j][1] in gvi]
         P = [pv[i][1] for i in PI]
@@ -70,6 +122,12 @@ def predict(pv, gv, pslp, gslp):
             # a word-final अ/आ before a word beginning with आ is absorbed into that आ (ऽऽ):
             # ति॒ न आर्ति॑म् -> ति॒ नाऽऽर्ति॒म्; before a short अ it is the अ that is elided (ऽ)
             fwd = dv in 'aA' and nxt is not None and nxt[0] == 'A'
+            jp = max((j for j in range(len(gv)) if gv[j][2] < gl[j1][1] if j1 < len(gl)), default=None) \
+                if j1 < len(gl) else len(gv) - 1
+            if dv in 'fF' and word_initial and jp is not None and pred[jp] is not None and gv[jp][0] in 'aA':
+                # guna: अ/आ + word-initial ऋ -> अर् (आ॒ह ऋष॑यः -> आ॒हर्ष॑यः): one vowel, udātta if either was
+                pred[jp], why[jp] = merge([pred[jp], da]), 'guna-r'
+                continue
             if dv in YAN_V or not word_initial or fwd:
                 carry = (dv, da)         # merges into the following vowel
                 continue

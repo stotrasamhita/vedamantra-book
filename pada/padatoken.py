@@ -141,11 +141,20 @@ def _split_start(after, core):
     return 'अ' + after
 
 
+def _all_anudatta(t):
+    """ए॒ति॒ (the verb, unaccented) is not एति॑ (the upasarga आ with इति): an upasarga's pada
+    form always has an udātta or svarita, so a token with ॒ on every syllable is a plain word."""
+    import accent as AC
+    from translit import to_slp
+    vm = AC.vowels_marks(to_slp(t))
+    return bool(vm) and all('_' in m for _, m, _, _ in vm)
+
+
 def parse_token(tok):
     t = tok.strip()
     plain = strip_acc(t)
     if '-' not in t:
-        if plain in UPASARGA_ITI:
+        if plain in UPASARGA_ITI and not _all_anudatta(t):
             head = UPASARGA_ITI[plain]
             # keep accent pattern: upasarga head gets accent of its first syllable in token
             acc = ''

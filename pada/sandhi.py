@@ -303,6 +303,34 @@ def alternatives(L, R, prim, lastw, vb=False):
     return alts
 
 
+PAUSE_PIDS = set()   # panchashats whose preceding panchashat ends in a pause (see pause_pids)
+
+
+def pause_pids(pids, items_by_pid, gold_last, gold_first=None):
+    """The panchashats (of one anuvāka) before which the saṃhitā pauses: the previous panchashat
+    ends, without a hyphen, on the pausal form of its last pada word, and this one starts with its
+    first pada word untouched (not अ॒र्वाङ् | ख्सुव॒र्न). gold_last / gold_first: pid -> the
+    panchashat's last / first gold word, plain SLP (last is None when hyphenated)."""
+    out = set()
+    for a, b in zip(pids, pids[1:]):
+        g = gold_last.get(a)
+        ws = [it for it in items_by_pid.get(a, []) if it[0] == 'w' and it[1]]
+        nx = [it for it in items_by_pid.get(b, []) if it[0] == 'w' and it[1]]
+        if not g or not ws:
+            continue
+        w = ws[-1][1]
+        if not (g.endswith(w) or ((w.endswith('nn') or w.endswith('NN')) and g.endswith(w[:-1]))):
+            continue
+        if gold_first is not None and nx and gold_first.get(b) is not None:
+            # only the opening letters: the word's own end may take sandhi with what follows
+            f, h = gold_first[b].replace('#', 'M'), nx[0][1].replace('#', 'M')
+            k = max(1, min(3, len(h) - 1))
+            if f[:k] != h[:k]:
+                continue
+        out.add(b)
+    return out
+
+
 def generate(items, choices=None, log=None, start=0, srcmap=None):
     """items: sequence of ('w', slp, pragrhya, kind[, altword]) | ('pause',) | ('boundary', pid).
     choices: {choice_index: alt_index}. log: list to receive choice-point metadata.
@@ -364,6 +392,10 @@ def generate(items, choices=None, log=None, start=0, srcmap=None):
         prim = join(cur, w, cur_prag, lastw, last_upa)
         alts = alternatives(cur, w, prim, lastw, vb)
         vb = False
+        if pending and pending in PAUSE_PIDS:
+            # the saṃhitā pauses at this panchashat end: the last word in its pausal (pada) form,
+            # the next starting afresh (प्र॒जाप॑तेः | आप्त्यै॑, य॒ज्ञः | उपै॑ति)
+            alts, prim = None, (cur, w, ' ', 'panchashat-pause')
         if alts:
             opts = [prim] + alts
             k = choices.get(('j', ii), 0)

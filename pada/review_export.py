@@ -36,12 +36,33 @@ def plain(w):
     return re.sub('[' + re.escape(ACCS) + ']', '', w)
 
 
+def _last_word(text):
+    """A panchashat's last word, plain SLP; None when it is hyphenated to the next."""
+    t = re.sub(r'~?\(\S*\)|\\[a-zA-Z]+|[{}~]', ' ', text).strip()
+    if t.endswith('-'):
+        return None
+    w = plain_slp(t.split()[-1]) if t.split() else None
+    return w
+
+
+def _first_word(text):
+    t = re.sub(r'~?\(\S*\)|\\[a-zA-Z]+|[{}~]', ' ', text).split()
+    return plain_slp(t[0]) if t else None
+
+
+def plain_slp(w):
+    return re.sub(r"[\^_\"'#]", '', to_slp(w)).replace('-', '')
+
+
 def letter_items(pada, gold, anus):
     out = []
     for anu, pids in anus.items():
         recs = [pada[q] for q in pids]
         items = [it for r in recs for it in V.items_of(r)]
         goldn = {q: V.norm(V.gold_slp(gold[q]['text']), 1) for q in pids}
+        S.PAUSE_PIDS = S.pause_pids(pids, {q: V.items_of(pada[q]) for q in pids},
+                                    {q: _last_word(gold[q]['text']) for q in pids},
+                                    {q: _first_word(gold[q]['text']) for q in pids})
         gen, _, _, _, choices = V.optimise(items, goldn, return_choices=True)
         srcmap = {}
         gen, _ = S.generate(items, choices, srcmap=srcmap)
