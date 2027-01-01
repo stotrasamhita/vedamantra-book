@@ -1,5 +1,5 @@
 # Once a day, and when "Run workflow" is pressed: put the editor's corrections from the review site
-# (https://stotrasamhita.github.io/lipi-drishti/stotrasamhita/) into the text. See itihaasa-styles/apply_corrections.py.
+# (https://stotrasamhita.github.io/lipi-drishti/stotrasamhita/) into the text. See stotra-utils/apply_corrections.py.
 name: Apply corrections
 on:
   schedule:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   apply:
-    uses: stotrasamhita/itihaasa-styles/.github/workflows/apply-corrections.yml@main
+    uses: stotrasamhita/stotra-utils/.github/workflows/apply-corrections.yml@main
     with:
       after: |
         (cd kandas && python3 clean_text.py && bash splitPrashnas.sh)
